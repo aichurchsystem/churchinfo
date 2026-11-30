@@ -1,0 +1,215 @@
+/* 글쓰기·수정 화면 */
+(function () {
+  "use strict";
+  var U = window.CIUI, S = U.Store;
+  var key = U.qs("b") || "recruit";
+  var no = U.qs("no") || "";
+  var B = window.CI.boards[key];
+  var host = document.getElementById("form");
+  if (!B || !host) return;
+
+  if (B.locked && !S.auth()) {
+    location.replace("family-login.html?next=" + encodeURIComponent("write.html?b=" + key));
+    return;
+  }
+
+  var editing = !!no;
+  var post = editing ? S.get(key, no) : null;
+  if (editing && !post) {
+    host.innerHTML = '<p class="notfound">수정할 글을 찾을 수 없습니다. 목록에서 다시 선택해 주세요.</p>';
+    return;
+  }
+  /* 수정 권한 — 상세 화면에서 비밀번호를 확인한 경우에만 들어옵니다. */
+  if (editing && post.pwHash && sessionStorage.getItem("ci_edit_ok") !== key + ":" + no) {
+    location.replace("item.html?b=" + key + "&no=" + no);
+    return;
+  }
+  sessionStorage.removeItem("ci_edit_ok");
+
+  function listFile(b) {
+    return {
+      recruit: "recruit.html", support: "support.html", building: "building.html",
+      market: "market.html", mou: "mou.html", local: "local.html", family: "family.html"
+    }[b] || "index.html";
+  }
+
+  var titleText = editing ? "게시글 수정" : B.writeLabel.replace(" 글쓰기", "").replace(" 등록", "") + " 글쓰기";
+  var crumb = document.getElementById("crumb");
+  if (crumb) {
+    crumb.innerHTML = '<a href="index.html">홈</a><span class="sp">›</span>' +
+      '<a href="' + listFile(B.key) + '">' + B.name + '</a><span class="sp">›</span><b>' + (editing ? "수정" : "글쓰기") + "</b>";
+  }
+  document.title = (editing ? "글 수정" : B.writeLabel) + " · 백석총회 교회정보팀";
+  var pt = document.getElementById("pageTitle");
+  if (pt) pt.textContent = titleText;
+  var pl = document.getElementById("pageLead");
+  if (pl) pl.textContent = editing
+    ? "작성한 내용을 고친 뒤 저장해 주세요. 고친 글은 다시 관리자 확인을 거쳐 게시됩니다."
+    : "한글 문서처럼 제목과 본문을 적고, 필요한 경우 파일을 첨부하는 단순한 형식입니다." + (S.settings().approvalOn ? " 등록한 글은 관리자 확인 후에 게시됩니다." : "");
+
+  function val(f) {
+    if (!post) return "";
+    if (post.f != null && post.f[f.k] != null) return post.f[f.k];
+    return post[f.k] != null ? post[f.k] : "";
+  }
+
+  function fieldHtml(f) {
+    var id = "f_" + f.k;
+    var v = val(f);
+    var h = '<div class="frow"><label for="' + id + '">' + f.l + (f.req ? " <em>*</em>" : "") + '</label><div class="ctl">';
+    if (f.type === "select") {
+      h += '<select id="' + id + '" name="' + f.k + '"' + (f.req ? " required" : "") + '><option value="">선택해 주세요</option>';
+      f.opts.forEach(function (o) { h += '<option' + (v === o ? " selected" : "") + ">" + U.esc(o) + "</option>"; });
+      h += "</select>";
+    } else if (f.type === "textarea") {
+      h += '<textarea id="' + id + '" name="' + f.k + '"' + (f.req ? " required" : "") + ">" + U.esc(v) + "</textarea>";
+    } else if (f.type === "file") {
+      h += '<label class="filebox" for="' + id + '"><b>사진 선택</b><span id="fname_' + f.k + '">' +
+        (post && post.photoData ? "등록된 사진 있음 (새로 고르면 바뀝니다)" : "선택된 사진이 없습니다.") + "</span></label>" +
+        '<input type="file" id="' + id + '" name="' + f.k + '" accept="image/*" style="display:none">' +
+        '<span class="thumb" id="thumb_' + f.k + '" hidden><img alt="사진 미리보기"></span>';
+    } else {
+      h += '<input type="text" id="' + id + '" name="' + f.k + '" value="' + U.esc(v) + '"' + (f.req ? " required" : "") + ">";
+    }
+    if (f.hint) h += '<span class="hint">' + f.hint + "</span>";
+    h += "</div></div>";
+    return h;
+  }
+
+  var h = "";
+  h += '<div class="sec"><h3><span class="n">1</span>게시글 내용</h3><div class="body">';
+  h += '<div class="frow"><label for="f_title">제목 <em>*</em></label><div class="ctl">' +
+    '<input type="text" id="f_title" name="title" value="' + U.esc(post ? post.title : "") + '" placeholder="예) ' +
+    (key === "local" ? "지역 골 판매 안내" : B.name + " " + B.unit + " 안내") + '" required></div></div>';
+  B.fields.forEach(function (f) {
+    if (f.k === "title") return;
+    h += fieldHtml(f);
+  });
+  h += "</div></div>";
+
+  h += '<div class="sec"><h3><span class="n">2</span>첨부와 등록</h3><div class="body">';
+  if (!B.fields.some(function (f) { return f.type === "file"; })) {
+    h += '<div class="frow"><label for="f_file">첨부파일</label><div class="ctl">' +
+      '<label class="filebox" for="f_file"><b>파일 선택</b><span id="fname_file">' +
+      (post && post.fileName ? U.esc(post.fileName) : "선택된 파일이 없습니다.") + "</span></label>" +
+      '<input type="file" id="f_file" name="file" style="display:none">' +
+      '<span class="hint">한글·PDF·이미지 파일을 첨부할 수 있습니다. 확인용 사이트에서는 파일 이름만 기록됩니다.</span></div></div>';
+  }
+  h += '<div class="frow"><label for="f_pw">비밀번호 ' + (editing && post.pwHash ? "" : "<em>*</em>") + '</label><div class="ctl">' +
+    '<input type="password" id="f_pw" value="" placeholder="' + (editing ? "바꿀 때만 입력하세요" : "수정·삭제 시 사용할 비밀번호") + '" autocomplete="new-password">' +
+    '<span class="hint">글을 수정하거나 삭제할 때 필요합니다. 숫자·영문 4자 이상.</span></div></div>';
+  h += '<div class="frow"><label for="f_status">게시 상태</label><div class="ctl"><select id="f_status">';
+  var sts = Object.keys(B.badge || {}).filter(function (s) { return s !== "승인대기" && s !== "반려"; });
+  if (!sts.length) sts = ["게시"];
+  sts.forEach(function (s) { h += '<option' + (post && post.status === s ? " selected" : "") + ">" + s + "</option>"; });
+  h += "</select>" + (editing ? "" : '<span class="hint">관리자 확인 전에는 ‘승인대기’로 접수됩니다.</span>') + "</div></div>";
+  h += '<div class="frow"><label>안내 확인</label><div class="ctl"><label class="check"><input type="checkbox" id="f_agree"> 게시되는 내용에 개인정보(연락처 등)가 포함될 수 있음을 확인했습니다.</label>' +
+    '<span class="hint">목회자 가정지원 게시판은 회원 승인 후에만 열람할 수 있습니다.</span></div></div>';
+  h += "</div></div>";
+
+  h += '<div class="fsubmit"><a class="btn btn-line" href="' + (editing ? "item.html?b=" + key + "&no=" + no : listFile(B.key)) + '">취소</a><span class="sp"></span>' +
+    '<span class="hint">* 표시는 필수 항목입니다.</span>' +
+    '<button class="btn btn-navy" type="submit" form="writeForm">' + (editing ? "수정 저장" : "등록하기") + "</button></div>";
+
+  host.innerHTML = '<form id="writeForm" class="form" novalidate>' + h + "</form>";
+
+  var photoData = post && post.photoData ? post.photoData : "";
+
+  function bindFile(input, nameId) {
+    if (!input) return;
+    input.addEventListener("change", function () {
+      var f = input.files && input.files[0];
+      var nm = document.getElementById(nameId);
+      if (!f) { if (nm) nm.textContent = "선택된 파일이 없습니다."; return; }
+      if (nm) nm.textContent = f.name;
+      if (input.type === "file" && input.accept === "image/*") {
+        if (f.size > 8 * 1024 * 1024) { alert("사진은 8MB 이하만 올릴 수 있습니다."); input.value = ""; if (nm) nm.textContent = "선택된 사진이 없습니다."; return; }
+        var rd = new FileReader();
+        rd.onload = function () {
+          var img = new Image();
+          img.onload = function () {
+            var max = 1200, w = img.width, hh = img.height;
+            if (w > max || hh > max) { var r = Math.min(max / w, max / hh); w = Math.round(w * r); hh = Math.round(hh * r); }
+            var cv = document.createElement("canvas");
+            cv.width = w; cv.height = hh;
+            cv.getContext("2d").drawImage(img, 0, 0, w, hh);
+            photoData = cv.toDataURL("image/jpeg", 0.82);
+            var th = input.parentNode.querySelector(".thumb");
+            if (th) { th.hidden = false; th.querySelector("img").src = photoData; }
+          };
+          img.src = rd.result;
+        };
+        rd.readAsDataURL(f);
+      }
+    });
+  }
+  bindFile(document.getElementById("f_file"), "fname_file");
+  B.fields.forEach(function (f) { if (f.type === "file") bindFile(document.getElementById("f_" + f.k), "fname_" + f.k); });
+
+  host.querySelector("#writeForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var missing = [];
+    B.fields.forEach(function (f) {
+      if (!f.req || f.type === "file") return;
+      var el = document.getElementById("f_" + f.k);
+      if (el && !String(el.value).trim()) missing.push(f.l);
+    });
+    var titleEl = document.getElementById("f_title");
+    if (!titleEl.value.trim()) missing.unshift("제목");
+    var pwEl = document.getElementById("f_pw");
+    if (!editing && !pwEl.value.trim()) missing.push("비밀번호");
+    if (!editing && !document.getElementById("f_agree").checked) missing.push("안내 확인(동의)");
+    if (missing.length) {
+      alert("필수 항목을 확인해 주세요.\n· " + missing.join("\n· "));
+      var first = B.fields.filter(function (f) { return missing.indexOf(f.l) >= 0; })[0];
+      var target = missing[0] === "제목" ? titleEl : (first ? document.getElementById("f_" + first.k) : null);
+      if (target) { target.focus(); target.scrollIntoView({ block: "center", behavior: "smooth" }); }
+      return;
+    }
+    if (pwEl.value.trim() && pwEl.value.trim().length < 4) { alert("비밀번호는 4자 이상으로 정해 주세요."); pwEl.focus(); return; }
+
+    var data = { title: titleEl.value.trim() };
+    var entries = [];
+    var raw = {};
+    B.fields.forEach(function (f) {
+      if (f.k === "title" || f.type === "file") return;
+      var el = document.getElementById("f_" + f.k);
+      var v = el ? String(el.value).trim() : "";
+      raw[f.k] = v;
+      if (f.k === "div") data.div = v;
+      if (f.k === "region") data.region = v;
+      if (f.k === "presby") data.presby = v;
+      if (f.k === "price") data.price = v;
+      if (f.k === "area") data.area = v;
+      if (f.k === "etc") data.etc = v;
+      entries.push({ l: f.l, v: v, req: !!f.req });
+    });
+    if (key === "mou") { data.title = raw.company || data.title; data.etc = raw.content || ""; data.link = raw.link || ""; }
+    if (!data.div && post) data.div = post.div;
+    if (!data.region && post) data.region = post.region;
+    if (!data.price) data.price = (post && post.price) || (B.key === "market" ? "협의" : B.key === "building" ? "협의" : "");
+    data.status = document.getElementById("f_status").value || B.statusDefault || "게시";
+    data.entries = entries;
+    data.f = raw;
+    data.docHeading = data.title;
+    data.docClose = (B.docClose || "").replace("{div}", data.div || "사역자").replace("{item}", data.title);
+    if (photoData) data.photoData = photoData;
+    var fi = document.getElementById("f_file");
+    if (fi && fi.files && fi.files[0]) data.fileName = fi.files[0].name;
+
+    if (editing) {
+      if (pwEl.value.trim()) data.pwHash = S.hash(pwEl.value.trim());
+      if (post.approved === false) data.status = "승인대기";
+      S.update(key, no, data);
+      location.href = "item.html?b=" + key + "&no=" + no;
+    } else {
+      data.pwHash = S.hash(pwEl.value.trim());
+      var added = S.add(key, data);
+      if (!S.get(key, added.no)) {
+        alert("브라우저 저장 공간이 부족해 글을 저장하지 못했습니다. 사진을 줄이거나 관리자 화면에서 ‘처음 상태로 되돌리기’ 후 다시 시도해 주세요.");
+        return;
+      }
+      location.href = "item.html?b=" + key + "&no=" + added.no + "&new=1";
+    }
+  });
+})();
