@@ -113,7 +113,7 @@ input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
 .hero-main .w+.w{margin-left:.34em}
 .hero-main .ch{display:inline-block;color:var(--gold-t);animation:shimmer 6s ease-in-out infinite;animation-delay:calc(var(--i) * 0.1s)}
 /* 부 타이틀 — 어절 단위 흐릿함↔또렷함 (주기 다름) */
-.hero-sub{margin:10px 0 0;font-size:20px;font-weight:700;letter-spacing:-0.03em;line-height:1.5;color:#E9EEF6;text-shadow:0 2px 12px rgba(0,8,20,.7)}
+.hero-sub{margin:10px 0 0;font-size:30px;font-weight:700;letter-spacing:-0.03em;line-height:1.5;color:#E9EEF6;text-shadow:0 2px 12px rgba(0,8,20,.7)}
 .hero-sub .s{display:inline-block;white-space:nowrap;animation:drift 4.5s ease-in-out infinite;animation-delay:calc(var(--i) * 0.28s)}
 .hero-sub .s+.s{margin-left:.26em}
 
@@ -579,7 +579,7 @@ input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
   .hero-main{font-size:21px;line-height:1.3;letter-spacing:-0.03em}
   .hero-main .w+.w{margin-left:.22em}
   .hero-main .ch{animation-duration:5s;animation-delay:calc(var(--i) * 0.06s)}
-  .hero-sub{margin-top:7px;font-size:13.5px;line-height:1.45}
+  .hero-sub{margin-top:7px;font-size:20px;line-height:1.45}
   .hero-sub .s{animation-duration:4s;animation-delay:calc(var(--i) * 0.16s)}
   .bn-title .tagline{font-size:19px;line-height:1.3}
   .bn-title .goldline{width:150px;height:5px;margin-top:4px}
