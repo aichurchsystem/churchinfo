@@ -46,7 +46,7 @@
   var cap = (doc && doc.cap) || (key === "local" ? "* 표시는 필수 기재 항목입니다. (1~4번은 등록 시 반드시 적어야 합니다.)" : "");
 
   var isPending = p.approved === false && p.status !== "반려";
-  var stampText = isPending ? "관리자 확인 중 · 아직 목록에 게시되지 않았습니다."
+  var stampText = isPending ? ""
     : p.status === "반려" ? "관리자 확인 결과 게시되지 않은 글입니다."
       : B.group === "family" ? "작성 예시 · 실제 시행 중인 지원사업이 아닙니다."
         : B.group === "local" ? "작성 예시 · 실제 판매 정보가 아닙니다."
@@ -67,7 +67,8 @@
   }
   h += '<div class="head"><h1>' + U.esc(p.title) + "</h1>";
   h += '<div class="meta">' + metaBits.join("") + "</div>";
-  h += '<span class="stamp">' + stampText + "</span></div>";
+  if (stampText) h += '<span class="stamp">' + stampText + "</span>";
+  h += "</div>";
 
   h += '<div class="doc">';
   h += "<h2>" + U.esc(heading) + "</h2>";
