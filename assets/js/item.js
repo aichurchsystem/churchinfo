@@ -1,0 +1,149 @@
+/* 게시글 상세 화면 */
+(function () {
+  "use strict";
+  var U = window.CIUI, S = U.Store;
+  var key = U.qs("b") || "recruit";
+  var no = U.qs("no");
+  var B = window.CI.boards[key];
+  var host = document.getElementById("detail");
+  if (!B || !host) return;
+
+  if (B.locked && !S.auth()) {
+    location.replace("family-login.html?next=" + encodeURIComponent("item.html?b=" + key + "&no=" + no));
+    return;
+  }
+
+  function listFile(b) {
+    return {
+      recruit: "recruit.html", support: "support.html", building: "building.html",
+      market: "market.html", mou: "mou.html", local: "local.html", family: "family.html"
+    }[b] || "index.html";
+  }
+
+  var p = no ? S.get(key, no) : null;
+  var crumb = document.getElementById("crumb");
+  if (crumb) {
+    var groupFile = { ministry: "recruit.html", church: "market.html", local: "local.html", family: "family.html" }[B.group] || "index.html";
+    var mid = (B.menu === B.name || B.group === "local" || B.group === "family") ? "" :
+      '<a href="' + groupFile + '">' + B.menu + '</a><span class="sp">›</span>';
+    crumb.innerHTML = '<a href="index.html">홈</a><span class="sp">›</span>' + mid +
+      '<a href="' + listFile(B.key) + '">' + B.name + '</a><span class="sp">›</span><b>상세보기</b>';
+  }
+
+  if (!p) {
+    document.title = "게시글을 찾을 수 없습니다 · 백석총회 교회정보팀";
+    host.innerHTML = '<div class="sheet"><p class="notfound">게시글을 찾을 수 없습니다. 목록에서 다시 선택해 주세요.</p>' +
+      '<div class="foot"><a class="btn btn-navy" href="' + listFile(B.key) + '">목록으로</a></div></div>';
+    return;
+  }
+  document.title = p.title + " · 백석총회 교회정보팀";
+
+  var doc = window.CI.docs[key + ":" + p.no];
+  var entries = p.entries || null;
+  var heading = p.docHeading || (doc && doc.heading) || (B.unit + " 안내");
+  var close = p.docClose || (doc && doc.close) || (B.docClose || "").replace("{div}", p.div || "사역자").replace("{item}", p.title);
+  var lead = p.lead || (doc && doc.lead) || "";
+  var cap = (doc && doc.cap) || (key === "local" ? "* 표시는 필수 기재 항목입니다. (1~4번은 등록 시 반드시 적어야 합니다.)" : "");
+
+  var isPending = p.approved === false && p.status !== "반려";
+  var stampText = isPending ? "관리자 확인 중 · 아직 목록에 게시되지 않았습니다."
+    : p.status === "반려" ? "관리자 확인 결과 게시되지 않은 글입니다."
+      : B.group === "family" ? "작성 예시 · 실제 시행 중인 지원사업이 아닙니다."
+        : B.group === "local" ? "작성 예시 · 실제 판매 정보가 아닙니다."
+          : "작성 예시 · 실제 " + (B.key === "market" ? "나눔·판매" : B.key === "mou" ? "협약" : B.unit.replace(" 공고", "")) + " 자료가 아닙니다.";
+
+  var metaBits = ['<span>글번호 <b>' + p.no + "</b></span>"];
+  if (p.div) metaBits.push('<span class="sp"></span><span>' + (key === "building" ? "거래" : key === "local" ? "품목" : key === "mou" ? "분야" : "분류") + ' <b>' + U.esc(p.div) + "</b></span>");
+  if (p.presby) metaBits.push('<span class="sp"></span><span>노회 <b>' + U.esc(p.presby) + "</b></span>");
+  if (p.region) metaBits.push('<span class="sp"></span><span>지역 <b>' + U.esc(p.region) + "</b></span>");
+  metaBits.push('<span class="sp"></span><span>등록일 <b>' + U.esc(p.date || "미정") + "</b></span>");
+  if (p.status) metaBits.push('<span class="sp"></span><span>' + U.badge(p.status, (B.badge || {})[p.status] || "soft") + "</span>");
+
+  var h = '<div class="sheet detail">';
+  if (isPending) {
+    h += '<div class="apprbar"><b>관리자 확인 중입니다.</b> 등록하신 글이 접수되었습니다. 담당자가 확인한 뒤 목록에 게시되며, 게시 전에는 목록에 보이지 않습니다. 확인은 관리자 화면의 ‘게시글 승인’에서 합니다.</div>';
+  } else if (p.status === "반려") {
+    h += '<div class="apprbar no"><b>게시되지 않았습니다.</b> 담당자 확인 결과 이 글은 게시되지 않았습니다. 내용을 고쳐 다시 등록하시려면 아래 ‘수정’을 눌러 주세요.</div>';
+  }
+  h += '<div class="head"><h1>' + U.esc(p.title) + "</h1>";
+  h += '<div class="meta">' + metaBits.join("") + "</div>";
+  h += '<span class="stamp">' + stampText + "</span></div>";
+
+  h += '<div class="doc">';
+  h += "<h2>" + U.esc(heading) + "</h2>";
+  if (cap) h += '<p class="cap">' + U.esc(cap) + "</p>";
+  if (lead) h += '<p class="lead">' + U.esc(lead) + "</p>";
+
+  var fields = entries || (doc && doc.fields) || null;
+  if (fields && fields.length) {
+    h += '<table class="spec"><tbody>';
+    fields.forEach(function (f) {
+      h += '<tr' + (f.req ? ' class="req"' : "") + '><th scope="row">' + U.esc(f.l) + (f.req ? " <em>*</em>" : "") + "</th>";
+      h += "<td>" + (f.v ? U.nl2br(f.v) : '<span class="mm">미정</span>') + "</td></tr>";
+    });
+    h += "</tbody></table>";
+  } else {
+    var req = B.docRequired || [];
+    h += '<table class="spec"><tbody>';
+    B.docFields.forEach(function (f, i) {
+      h += '<tr' + (req.indexOf(i) >= 0 ? ' class="req"' : "") + "><th scope=\"row\">" + U.esc(f) + (req.indexOf(i) >= 0 ? " <em>*</em>" : "") +
+        '</th><td><span class="mm">미정</span></td></tr>';
+    });
+    h += "</tbody></table>";
+  }
+
+  if (p.photoData) {
+    h += '<div class="photo"><img src="' + p.photoData + '" alt="' + U.esc(p.title) + ' 사진"><div class="capx">등록한 사진입니다.</div></div>';
+  } else if (doc && doc.photo) {
+    h += '<div class="photo"><img src="' + doc.photo.src + '" alt=""><div class="capx">' + U.esc(doc.photo.cap || "") + "</div></div>";
+  }
+  var note = p.note || (doc && doc.note);
+  if (note) h += '<div class="note">' + U.esc(note) + "</div>";
+  if (doc && doc.cta) {
+    h += '<div class="cta"><a class="btn btn-navy" href="' + U.esc(p.link || doc.cta.href) + '" target="_blank" rel="noopener noreferrer">' + U.esc(doc.cta.label) + "</a></div>";
+  }
+  h += '<p class="close">' + U.nl2br(close) + "</p>";
+  h += "</div>";
+
+  var files = [];
+  if (p.fileName) files = [p.fileName];
+  else if (doc && doc.files) files = doc.files;
+  if (files.length) {
+    h += '<div class="files"><b>첨부파일:</b>';
+    files.forEach(function (f, i) {
+      h += (i ? '<span class="fs">·</span>' : "") + '<span class="fname">' + U.esc(f) + "</span>";
+    });
+    h += '<span class="fx">(확인용 사이트 · 파일 내용은 저장되지 않습니다)</span></div>';
+  } else {
+    h += '<div class="files"><b>첨부파일:</b><span class="fx">등록된 첨부파일이 없습니다.</span></div>';
+  }
+
+  h += '<div class="foot"><a class="btn btn-navy" href="' + listFile(B.key) + '">목록으로</a>' +
+    '<a class="btn btn-line sm" href="#" id="editBtn">수정</a>' +
+    '<button class="btn btn-line sm" type="button" id="delBtn">삭제</button></div>';
+  h += "</div>";
+  host.innerHTML = h;
+
+  /* 수정·삭제 — 등록할 때 정한 비밀번호가 있으면 확인합니다. */
+  function askPw(action) {
+    if (!p.pwHash) return true;
+    var v = prompt("글을 " + action + "하려면 등록할 때 정한 비밀번호를 입력해 주세요.");
+    if (v === null) return false;
+    if (S.hash(v) !== p.pwHash) { alert("비밀번호가 맞지 않습니다."); return false; }
+    return true;
+  }
+
+  document.getElementById("editBtn").addEventListener("click", function (e) {
+    e.preventDefault();
+    if (!askPw("수정")) return;
+    sessionStorage.setItem("ci_edit_ok", key + ":" + p.no);
+    location.href = "write.html?b=" + key + "&no=" + p.no;
+  });
+
+  document.getElementById("delBtn").addEventListener("click", function () {
+    if (!askPw("삭제")) return;
+    if (!confirm("이 게시글을 삭제할까요? 삭제한 글은 되돌릴 수 없습니다.")) return;
+    S.remove(key, p.no);
+    location.href = listFile(B.key);
+  });
+})();

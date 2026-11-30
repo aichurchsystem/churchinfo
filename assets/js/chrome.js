@@ -1,0 +1,36 @@
+/* 배너·메뉴·로그인 표시 동기화 */
+(function () {
+  "use strict";
+  var U = window.CIUI;
+  var body = document.body;
+  var menu = body.getAttribute("data-menu");
+  var b = U.qs("b");
+  var B = b && window.CI ? window.CI.boards[b] : null;
+  if (!menu && B) menu = B.group;
+
+  if (menu) {
+    document.querySelectorAll(".gnb li").forEach(function (li) {
+      li.classList.toggle("on", li.getAttribute("data-menu") === menu);
+    });
+  }
+  var t = document.getElementById("bnTitle");
+  if (t && B) t.textContent = B.locked ? "목회자 가정지원" : (B.group === "local" ? "지역지원" : B.menu);
+
+  /* 오른쪽 위 로그인 표시 */
+  var util = document.querySelector(".bn-util");
+  var auth = window.CIUI.Store.auth();
+  if (util) {
+    if (auth) {
+      util.innerHTML = '<span class="who"><b>' + U.esc(auth.name) + "</b>님</span>" +
+        '<span class="sp">|</span><a href="#" data-logout="1">로그아웃</a>';
+      var out = util.querySelector("[data-logout]");
+      if (out) out.addEventListener("click", function (e) {
+        e.preventDefault();
+        window.CIUI.Store.logout();
+        location.href = "index.html";
+      });
+    } else {
+      util.innerHTML = '<a href="family-login.html">로그인</a><span class="sp">|</span><a class="join" href="join.html">회원가입</a>';
+    }
+  }
+})();
