@@ -16,6 +16,15 @@
   var t = document.getElementById("bnTitle");
   if (t && B) t.textContent = B.locked ? "목회자 가정지원" : (B.group === "local" ? "지역지원" : B.menu);
 
+  /* 푸터 — 총회 주소·대표전화 (data.js config 한 곳에서 고칩니다) */
+  var cfg = window.CI && window.CI.config;
+  if (cfg) {
+    document.querySelectorAll("[data-org-addr]").forEach(function (el) { el.textContent = cfg.orgAddr || ""; });
+    document.querySelectorAll("[data-org-tel]").forEach(function (el) {
+      el.textContent = "대표전화 " + (cfg.orgTel || "") + " · 팩스 " + (cfg.orgFax || "");
+    });
+  }
+
   /* 오른쪽 위 로그인 표시 */
   var util = document.querySelector(".bn-util");
   var auth = window.CIUI.Store.auth();

@@ -6,8 +6,8 @@
 (function () {
   "use strict";
 
-  var KEY = "ci_store_v3";
-  var AUTH = "ci_auth_v3";
+  var KEY = "ci_store_v4";
+  var AUTH = "ci_auth_v4";
 
   function readAll() {
     try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }

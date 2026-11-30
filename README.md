@@ -42,7 +42,7 @@
 | 초기 회원(확인용 계정·예시 신청) | `members` |
 | 확정 전 임시 값 목록 | `placeholders` — 관리자 화면 ‘자료 교체 목록’과 같은 내용 |
 
-이미지: `assets/img/` (배너 `banner-sky.jpg`, 로고 `emblem.png`, 카드 `c1~c4.jpg`, 상품 예시 `local-gol.jpg`)
+이미지: `assets/img/` (배경 `hero-pc.jpg`·`hero-m.jpg`, 로고 `emblem.png`, 카드 `c1~c4.jpg`, 상품 예시 `local-gol.jpg`)
 
 ## 남은 일
 

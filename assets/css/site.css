@@ -53,26 +53,28 @@ input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* ─────────── 배너 헤더 ─────────── */
-.bn{position:relative;overflow:hidden;background:#BFE2FA;border-bottom:7px solid var(--navy);isolation:isolate}
-.bn-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:58% 42%;z-index:-2}
+.bn{position:relative;overflow:hidden;background:#071120;border-bottom:7px solid var(--navy);isolation:isolate}
+.bn-pic{position:absolute;inset:0;display:block;z-index:-2}
+.bn-img{width:100%;height:100%;object-fit:cover;object-position:50% 46%}
 .bn::before{content:"";position:absolute;inset:0;z-index:-1;background:
-  radial-gradient(58% 78% at 52% 74%,rgba(255,255,255,.62),rgba(255,255,255,0) 70%),
-  linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 34%)}
-.bn .swash{position:absolute;left:0;right:0;bottom:-1px;height:28px;z-index:1;pointer-events:none}
-.bn .swash svg{display:block;width:100%;height:100%}
+  linear-gradient(180deg,rgba(4,11,23,.80) 0%,rgba(4,11,23,.42) 26%,rgba(4,11,23,.48) 58%,rgba(3,9,19,.90) 100%),
+  linear-gradient(90deg,rgba(3,9,19,.60) 0%,rgba(3,9,19,.12) 48%,rgba(3,9,19,.44) 100%)}
+.bn .swash{display:none}
+.bn::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,rgba(216,178,94,.15),rgba(216,178,94,.85),rgba(216,178,94,.15));z-index:2;pointer-events:none}
 .bn-in{position:relative;z-index:2;display:flex;flex-direction:column;min-height:300px;padding:14px 0 16px}
 .bn-top{display:flex;align-items:flex-start;gap:14px}
 .brand{display:flex;align-items:center;gap:12px}
 .brand .mark{width:62px;height:62px;flex:0 0 auto;filter:drop-shadow(0 1px 2px rgba(10,30,60,.18))}
 .brand .bt{display:flex;flex-direction:column;line-height:1}
-.brand .bt i{font-style:normal;font-size:11.5px;letter-spacing:.02em;color:#1B3B66;font-weight:600}
-.brand .bt b{font-size:27px;font-weight:800;color:#12294B;letter-spacing:-0.04em;margin-top:5px}
-.brand .vline{width:1px;height:26px;background:rgba(18,41,75,.42);margin:0 12px}
-.brand .team{font-size:21px;font-weight:700;color:#12294B;letter-spacing:-0.04em}
-.bn-util{margin-left:auto;display:flex;align-items:center;gap:9px;font-size:12px;color:#1B3B66;padding-top:4px;text-shadow:0 1px 3px rgba(255,255,255,.95),0 0 10px rgba(255,255,255,.85)}
+.brand .mark{background:#fff;border-radius:50%;padding:3px;box-shadow:0 4px 16px rgba(0,0,0,.38)}
+.brand .bt i{font-style:normal;font-size:11.5px;letter-spacing:.06em;color:#C6D8EE;font-weight:600}
+.brand .bt b{font-size:27px;font-weight:800;color:#fff;letter-spacing:-0.04em;margin-top:5px;text-shadow:0 1px 3px rgba(0,8,20,.5)}
+.brand .vline{width:1px;height:26px;background:rgba(255,255,255,.42);margin:0 12px}
+.brand .team{font-size:21px;font-weight:700;color:var(--gold-l);letter-spacing:-0.03em;text-shadow:0 1px 3px rgba(0,8,20,.5)}
+.bn-util{margin-left:auto;display:flex;align-items:center;gap:9px;font-size:12px;color:#D8E4F3;padding-top:4px;text-shadow:0 1px 3px rgba(0,8,20,.7)}
 .bn-util a{font-weight:600;letter-spacing:-0.01em}
-.bn-util a:hover{color:var(--navy-d);text-decoration:underline;text-underline-offset:3px}
-.bn-util .sp{color:rgba(18,41,75,.42)}
+.bn-util a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.bn-util .sp{color:rgba(255,255,255,.38)}
 
 .gnb{display:flex;align-items:center;justify-content:center;margin-top:12px}
 .gnb ul{list-style:none;margin:0;padding:5px 8px;display:flex;align-items:center;background:rgba(13,38,74,.94);border-radius:999px;box-shadow:0 6px 16px rgba(10,30,60,.22),inset 0 1px 0 rgba(255,255,255,.12)}
@@ -86,15 +88,22 @@ input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
 .gnb li.on a i{display:block;color:#D6E8F8}
 
 .bn-title{position:relative;text-align:center;margin-top:auto;padding:14px 0 6px}
-.bn-title b,.bn-title .tagline{display:block;font-weight:800;color:#10264A;letter-spacing:-0.055em;line-height:1.24;
-  text-shadow:0 1px 0 rgba(255,255,255,.75),0 0 22px rgba(255,255,255,.75),0 0 6px rgba(255,255,255,.6)}
-.bn-title b{font-size:34px;font-style:italic}
-.bn-title .tagline{font-size:29px;font-style:italic}
-.bn-title .tagline em{font-style:italic;color:#0E2A57}
+.bn-title b,.bn-title .tagline{display:block;font-weight:800;color:#fff;letter-spacing:-0.05em;line-height:1.26;
+  text-shadow:0 2px 16px rgba(0,8,20,.72),0 1px 2px rgba(0,8,20,.6)}
+.bn-title b{font-size:34px}
+.bn-title .tagline{font-size:29px}
+.bn-title .tagline em{font-style:normal;color:var(--gold-l)}
 .bn-title .goldline{display:block;width:236px;height:13px;margin:6px auto 0;background:radial-gradient(58% 100% at 50% 100%,rgba(232,190,90,0) 66%,rgba(233,187,74,.95) 69%,rgba(233,187,74,.95) 74%,rgba(232,190,90,0) 77%)}
+
+/* 첫 화면 배너 */
+.bn.home .bn-in{min-height:352px}
+.bn.home .bn-title{padding:20px 0 14px}
+.bn.home .bn-title .tagline{font-size:33px}
+.bn.home .goldline{width:280px}
 
 /* 서브 배너 (게시판 화면) */
 .bn.sub .bn-in{min-height:236px}
+.bn.sub .bn-img{object-position:28% 50%}
 .bn.sub .brand .mark{width:50px;height:50px}
 .bn.sub .brand .bt b{font-size:23px}
 .bn.sub .brand .team{font-size:18px}
@@ -365,6 +374,7 @@ input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
 .ft .wrap{display:flex;align-items:center;gap:16px;min-height:78px;padding:14px 0;flex-wrap:wrap}
 .ft b{font-size:13px;color:#fff;letter-spacing:-0.02em;display:block}
 .ft .ct{font-size:11px;color:#93A9C4;line-height:1.7}
+.ft .ct.addr{color:#C3D7EC;letter-spacing:-0.01em}
 .ft .ct a{color:#BFD3E8}
 .ft .ct a:hover{color:#fff}
 .ft .right{margin-left:auto;text-align:right;font-size:10.5px;color:#7F97B3;line-height:1.8}
@@ -513,7 +523,8 @@ input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
   .wrap{width:calc(100% - 28px)}
   .bn{border-bottom-width:5px}
   .bn.sub .bn-in,.bn .bn-in{min-height:0;padding:10px 0 12px}
-  .bn-img{object-position:66% 46%}
+  .bn.home .bn-in{min-height:0;padding:12px 0 16px}
+  .bn-img{object-position:50% 50%}
   .brand .mark{width:40px;height:40px}
   .bn.sub .brand .mark{width:38px;height:38px}
   .brand .bt i{font-size:9.5px}

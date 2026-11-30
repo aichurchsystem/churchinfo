@@ -127,7 +127,7 @@
         "</div></td></tr>";
     });
     h += "</tbody></table></div>";
-    h += '<div class="anote">확인용 계정은 아이디 <b>pastor</b> · 비밀번호 <b>0120</b>입니다. 실제 운영에서는 총회 확인이나 휴대폰 인증으로 바꿉니다.</div>';
+    h += '<div class="anote">확인용 계정의 아이디는 <b>Church</b>이며, 비밀번호는 담당자(교회정보팀 010-9971-5004)에게 확인해 주세요. 실제 운영에서는 총회 확인이나 휴대폰 인증으로 바뀝니다.</div>';
     h += "</div></div>";
     return h;
   }
@@ -207,7 +207,7 @@
     h += "<h4>자료 교체 목록</h4><p>화면에 들어간 임시 값과, 교회정보팀에서 정해 주셔야 하는 항목입니다. 확정되는 대로 표시된 파일의 값을 바꾸면 사이트 전체에 반영됩니다.</p>";
     h += '<div class="tscroll"><table class="atbl"><thead><tr><th style="width:40px">#</th><th style="width:130px">항목</th><th>지금 값</th><th>받아야 할 것</th><th style="width:230px">고칠 곳</th></tr></thead><tbody>';
     window.CI.placeholders.forEach(function (p) {
-      h += "<tr><td>" + p.n + "</td><td><b>" + U.esc(p.k) + "</b></td><td>" + U.esc(p.cur) + "</td><td>" + U.esc(p.need) + '</td><td><code>' + U.esc(p.file) + "</code></td></tr>";
+      h += "<tr><td>" + p.n + "</td><td><b>" + U.esc(p.k) + "</b></td><td>" + U.esc(p.cur) + "</td><td>" + (p.done ? '<span class="bdg navy">확정</span> ' : "") + U.esc(p.need) + '</td><td><code>' + U.esc(p.file) + "</code></td></tr>";
     });
     h += "</tbody></table></div>";
     h += '<div class="arow"><span class="anote">확인용 사이트를 처음 상태로 되돌리면 등록한 글·회원·공지가 모두 지워집니다.</span>' +
