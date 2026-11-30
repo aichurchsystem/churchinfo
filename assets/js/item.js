@@ -101,6 +101,8 @@
   if (note) h += '<div class="note">' + U.esc(note) + "</div>";
   if (doc && doc.cta) {
     h += '<div class="cta"><a class="btn btn-navy" href="' + U.esc(p.link || doc.cta.href) + '" target="_blank" rel="noopener noreferrer">' + U.esc(doc.cta.label) + "</a></div>";
+  } else if (key === "mou" && p.link) {
+    h += '<div class="cta"><a class="btn btn-navy" href="' + U.esc(p.link) + '" target="_blank" rel="noopener noreferrer">기업 홈페이지 열기 ↗</a></div>';
   }
   h += '<p class="close">' + U.nl2br(close) + "</p>";
   h += "</div>";
