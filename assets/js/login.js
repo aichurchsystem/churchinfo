@@ -20,14 +20,18 @@
     if (!id || !pw) { show("아이디와 비밀번호를 모두 입력해 주세요."); return; }
 
     var m = S.member(id);
+    /* 확인용 계정은 회원 목록 상태와 관계없이 항상 열립니다 */
+    var cfg = window.CI && window.CI.config;
+    var demo = cfg && id === cfg.demoId && pw === cfg.demoPw;
+    if (!m && demo) { S.login({ id: id, name: "확인용 계정" }); location.href = next; return; }
     if (!m) { show("등록된 아이디가 없습니다. 회원가입을 신청하시거나 담당자에게 문의해 주세요."); return; }
     var ok = (m.pw && m.pw === pw) || (m.pwHash && m.pwHash === S.hash(pw));
     if (!ok) { show("비밀번호가 맞지 않습니다. 다시 확인해 주세요."); return; }
-    if (m.status === "승인대기") {
+    if (!demo && m.status === "승인대기") {
       show("가입 신청이 접수되어 담당자 확인을 기다리고 있습니다. 승인된 뒤에 로그인하실 수 있습니다.");
       return;
     }
-    if (m.status === "반려") {
+    if (!demo && m.status === "반려") {
       show("가입 신청이 반려되었습니다. 교회정보팀(010-9971-5004)으로 문의해 주세요.");
       return;
     }
