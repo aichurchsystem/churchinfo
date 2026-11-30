@@ -482,9 +482,9 @@
 
   /* ── 확정 전 임시 값 (관리자 화면 ‘자료 교체’에 그대로 표시) ── */
   var PLACEHOLDERS = [
-    { n: 1, k: "총회 건물 사진", cur: "생성 이미지(정보센터 안내 데스크)", need: "실제 총회관 고해상도 사진", file: "assets/img/hero-pc.jpg · hero-m.jpg" },
+    { n: 1, k: "총회관 건물 사진", cur: "생성 이미지(총회관 외관)", need: "실제 총회관 외관 고해상도 사진(1600px 이상)", file: "assets/img/hero-pc.jpg · hero-m.jpg" },
     { n: 2, k: "로고 파일", cur: "정식 총회 엠블럼(바깥 링 문구 포함)", need: "인쇄용 원본(AI) 색상 지정", file: "assets/img/emblem.png" },
-    { n: 3, k: "배너 문구", cur: "함께 세워가는 교회, 더 넓은 사역의 길.", need: "최종 문구 확정", file: "assets/js/data.js · config.tagline" },
+    { n: 3, k: "배너 문구", cur: "백석(白石), 백석(百席)을 채웁시다 · 함께 세워가는 교회, 더 넓은 사역의 길.", need: "확정됨 (2026-12-01, 총회 슬로건)", file: "index.html · .hero-main / .hero-sub", done: true },
     { n: 4, k: "MOU 기업", cur: "화훼·성구·행사·음향·기타 5곳(예시)", need: "실제 협약 기업명·내용·홈페이지 주소", file: "assets/js/data.js · boards.mou.rows" },
     { n: 5, k: "상세 예시 내용", cur: "교회명·금액·연락처 등 예시 값", need: "실제 게시글로 교체", file: "assets/js/data.js · docs" },
     { n: 6, k: "로그인 방식", cur: "아이디 + 비밀번호(확인용)", need: "실제 인증 방식(총회 확인·휴대폰 인증 등)", file: "assets/js/data.js · config.demoPw" },
