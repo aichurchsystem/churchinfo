@@ -253,12 +253,12 @@
     ]
   };
 
-  /* ───────────────── 지역연결 ───────────────── */
+  /* ───────────────── 농어촌 교회 지원 ───────────────── */
   B.local = {
-    key: "local", name: "지역지원", menu: "지역연결", group: "local",
+    key: "local", name: "농어촌 교회 지원", menu: "농어촌 교회 지원", group: "local",
     writeLabel: "상품 글쓰기", unit: "상품 안내",
-    heading: "지역 농수산물·먹거리 안내",
-    subheading: "지역과 농어촌교회의 먹거리를 소개합니다.",
+    heading: "농어촌 교회 먹거리·지원 안내",
+    subheading: "농어촌 교회의 먹거리와 지원 소식을 안내합니다.",
     statusDefault: "판매중",
     filters: [
       { key: "div", label: "전체 품목", opts: ITEMS },
