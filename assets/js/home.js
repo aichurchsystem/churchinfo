@@ -35,3 +35,43 @@
   });
   }
 })();
+
+/* 첫 화면 — 최신 소식 (게시판 새 글 모음) */
+(function () {
+  "use strict";
+  var U = window.CIUI, S = U.Store;
+  var host = document.getElementById("homeNewsList");
+  var sec = document.getElementById("homeNews");
+  if (!host || !sec) return;
+
+  var SKIP = { family: 1 };   // 회원 전용 게시판은 첫 화면에 노출하지 않음
+
+  S.load({ all: true }).then(function () { draw(); }, function () { sec.hidden = true; });
+
+  function draw() {
+    var boards = window.CI.boards || {}, out = [];
+    Object.keys(boards).forEach(function (k) {
+      if (SKIP[k]) return;
+      (S.posts(k) || []).forEach(function (p) {
+        if (p && p.approved === false) return;
+        out.push({
+          b: k, menu: boards[k].menu || boards[k].name,
+          title: p.title || "", date: p.date || "", no: p.no
+        });
+      });
+    });
+    out.sort(function (a, b) {
+      var d = String(b.date || "").localeCompare(String(a.date || ""));
+      return d !== 0 ? d : (Number(b.no) - Number(a.no));
+    });
+    out = out.slice(0, 6);
+    if (!out.length) { sec.hidden = true; return; }
+
+    host.innerHTML = out.map(function (p) {
+      return '<li><a href="item.html?b=' + encodeURIComponent(p.b) + "&no=" + encodeURIComponent(p.no) + '">' +
+        '<span class="tag">' + U.esc(p.menu) + '</span>' +
+        '<span class="ti">' + U.esc(p.title) + '</span>' +
+        '<span class="dt">' + U.esc(p.date) + '</span></a></li>';
+    }).join("");
+  }
+})();
