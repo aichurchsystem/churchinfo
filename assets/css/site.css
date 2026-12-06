@@ -206,8 +206,8 @@ input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
   background:rgba(198,160,82,.94);color:#0B1728;font-size:11px;font-weight:800;letter-spacing:.06em;
   display:grid;place-items:center;box-shadow:0 4px 10px rgba(0,0,0,.25)}
 .card .bd{position:relative;z-index:3;padding:0 18px 20px;transform-origin:left bottom;transition:transform .28s cubic-bezier(.2,.8,.3,1)}
-.card:hover .bd,.card:focus-visible .bd{transform:scale(1.09)}
-.card:active .bd{transform:scale(1.14)}
+.card:hover .bd,.card:focus-visible .bd{transform:scale(1.18)}
+.card:active .bd{transform:scale(1.26)}
 .card .bd b{display:block;font-size:21px;font-weight:800;color:#FFFCF5;letter-spacing:-.045em;line-height:1.28;
   text-shadow:0 2px 12px rgba(4,14,26,.55)}
 .card .bd p{margin:8px 0 14px;font-size:12.5px;line-height:1.65;color:#CBD8E7;letter-spacing:-.02em;
