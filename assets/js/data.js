@@ -23,10 +23,7 @@
     orgAddr: "서울특별시 서초구 남부순환로 2221 (방배동) 06702",
     orgTel: "02-584-6885",
     orgFax: "02-521-2729",
-    version: "확인용 사이트 · 2026. 12. 1.",
-    /* 목회자 가정지원 체험 계정·비밀번호 */
-    demoId: "Church",
-    demoPw: "1004",
+    version: "운영판 · 2026. 12. 7.",
     /* 게시글 등록 후 관리자 확인을 거쳐 공개 (기획안 3쪽) */
     approvalOn: true
   };
@@ -457,9 +454,9 @@
   /* ── 공지사항 (관리자 화면에서 고칩니다) ── */
   var NOTICES = [
     {
-      id: "n1", title: "교회정보팀 홈페이지 확인용 사이트 안내",
-      body: "백석총회 교회정보팀 홈페이지의 화면과 기능을 확인하시도록 만든 사이트입니다. 게시판의 예시 글은 실제 등록 자료가 아니며, 확정되는 대로 실제 자료로 바꿉니다.",
-      target: "all", date: "2026-12-01", on: true, pinned: true
+      id: "n1", title: "교회정보팀 홈페이지를 열었습니다",
+      body: "백석총회 교회정보팀 홈페이지가 문을 열었습니다. 게시판에 글을 등록하시면 담당자 확인 후 게시됩니다. 예시로 들어 있는 글은 실제 등록 자료가 아니며, 실제 자료가 준비되는 대로 바꿉니다.",
+      target: "all", date: "2026-12-07", on: true, pinned: true
     },
     {
       id: "n2", title: "게시글은 관리자 확인 후에 게시됩니다",
@@ -468,17 +465,13 @@
     },
     {
       id: "n3", title: "목회자 가정지원 게시판은 회원 승인 후 이용합니다",
-      body: "목회자 가정지원 게시판은 회원가입 후 담당자 승인을 받은 회원에게만 열립니다. 담당자에게 받은 확인용 계정으로도 열어 볼 수 있습니다.",
-      target: "family", date: "2026-12-01", on: true, pinned: false
+      body: "목회자 가정지원 게시판은 회원가입 후 담당자 승인을 받은 회원에게만 열립니다. 아이디와 비밀번호를 잊으셨으면 교회정보팀(010-9971-5004)으로 연락해 주세요.",
+      target: "family", date: "2026-12-07", on: true, pinned: false
     }
   ];
 
-  /* ── 회원 (가입 신청 예시 2건 + 확인용 계정) ── */
-  var MEMBERS = [
-    { id: "Church", name: "확인용 계정", church: "교회정보팀", presby: "", tel: "", pw: "1004", status: "승인", appliedAt: "2026-12-01", demo: true },
-    { id: "hong1234", name: "홍길동", church: "서울 강동 ○○교회", presby: "서울강동노회", tel: "010-0000-0001", pw: "1234", status: "승인대기", appliedAt: "2026-11-28", demo: true },
-    { id: "kim5678", name: "김사역", church: "경기 화성 ○○교회", presby: "경기노회", tel: "010-0000-0002", pw: "1234", status: "승인대기", appliedAt: "2026-11-27", demo: true }
-  ];
+  /* ── 회원 (서버에 회원이 없을 때 쓰는 초기 값 · 지금은 비어 있음) ── */
+  var MEMBERS = [];
 
   /* ── 확정 전 임시 값 (관리자 화면 ‘자료 교체’에 그대로 표시) ── */
   var PLACEHOLDERS = [
@@ -487,12 +480,12 @@
     { n: 3, k: "배너 문구", cur: "백석(白石), 백석(百席)을 채웁시다 · 함께 세워가는 교회, 더 넓은 사역의 길.", need: "확정됨 (2026-12-01, 총회 슬로건)", file: "index.html · .hero-main / .hero-sub", done: true },
     { n: 4, k: "MOU 기업", cur: "화훼·성구·행사·음향·기타 5곳(예시)", need: "실제 협약 기업명·내용·홈페이지 주소", file: "assets/js/data.js · boards.mou.rows" },
     { n: 5, k: "상세 예시 내용", cur: "교회명·금액·연락처 등 예시 값", need: "실제 게시글로 교체", file: "assets/js/data.js · docs" },
-    { n: 6, k: "로그인 방식", cur: "아이디 + 비밀번호(확인용)", need: "실제 인증 방식(총회 확인·휴대폰 인증 등)", file: "assets/js/data.js · config.demoPw" },
+    { n: 6, k: "로그인 방식", cur: "관리자: 이메일·비밀번호 인증 / 회원: 아이디·비밀번호 + 관리자 승인", need: "확정됨 (2026-12-07, Firebase 인증)", file: "assets/js/ui.js · adminLogin", done: true },
     { n: 7, k: "회원가입 승인", cur: "성명·교회·노회·연락처 입력", need: "승인 조건과 담당자", file: "join.html" },
     { n: 8, k: "게시판 운영 규칙", cur: "관리자 확인 후 게시", need: "게시판별 글쓰기 권한·게시 전 승인 여부", file: "assets/js/data.js · config.approvalOn" },
     { n: 9, k: "분류 항목", cur: "직분 4종·노회 18종·지역 17개·품목 6종(예시)", need: "실제 사용할 분류 목록", file: "assets/js/data.js · regions/presbyteries" },
     { n: 10, k: "첨부파일", cur: "형식·용량 안내 문구만", need: "허용 형식·용량·개수", file: "write.js" },
-    { n: 11, k: "운영 환경", cur: "정적 사이트(브라우저 저장)", need: "서버·DB·도메인(예: churchinfo.or.kr) 확정", file: "저장소 aichurchsystem/churchinfo" },
+    { n: 11, k: "운영 환경", cur: "Firebase Firestore(서울 리전) + churchinfo.kr", need: "확정됨 (2026-12-07)", file: "assets/js/firebase-config.js", done: true },
     { n: 12, k: "연락처 공개", cur: "푸터에 김종용 목사 010-9971-5004", need: "공개해도 되는 연락처인지", file: "assets/js/data.js · config.staff" },
     { n: 13, k: "총회 주소·대표전화", cur: "서울특별시 서초구 남부순환로 2221 (방배동) 06702", need: "확정됨 (2026-12-01)", file: "assets/js/data.js · config.orgAddr", done: true },
     { n: 14, k: "회원가입 2차 인증", cur: "미적용 (가입 → 관리자 승인만)", need: "회원가입 2차 인증(보안카드) — 목사님이 추후 지시 예정", file: "join.html" }

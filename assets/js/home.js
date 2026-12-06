@@ -5,6 +5,9 @@
   var host = document.getElementById("homeNotice");
   if (!host) return;
 
+  S.load({ notices: true }).then(function () { draw(); });
+
+  function draw() {
   var list = S.notices().filter(function (n) { return n.on && n.target === "all"; }).slice(0, 3);
   if (!list.length) { host.hidden = true; return; }
 
@@ -30,4 +33,5 @@
       }
     });
   });
+  }
 })();

@@ -1,37 +1,82 @@
 /* =========================================================
-   공통 저장소 · 화면 도우미 (2026-12-01)
-   ▸ 게시글·회원·공지·로그인 상태를 브라우저 안에 저장합니다.
-   ▸ 실제 운영 시에는 같은 구조를 서버 DB로 옮기면 됩니다.
+   공통 저장소(서버) · 화면 도우미 — 2026-12-07 운영판
+   ▸ 게시글·회원·공지·설정은 Firebase Firestore(프로젝트 churchinfo-team)에 저장합니다.
+   ▸ 서버에 연결하지 못하면 이 브라우저(localStorage)에만 저장하고 화면 위에 안내를 띄웁니다.
+   ▸ 화면 코드는 예전처럼 Store를 그대로 쓰되, 저장이 끝났는지 기다려야 하는 곳만 await 합니다.
    ========================================================= */
 (function () {
   "use strict";
 
   var KEY = "ci_store_v4";
   var AUTH = "ci_auth_v4";
+  var ADMIN_EMAIL = "admin@churchinfo.kr";
+  var ADMIN_ID = "Church";
+  /* 기본 비밀번호는 1004 이지만, Firebase 인증은 6자를 요구하므로 내부에서만 덧붙여 씁니다. */
+  var DEFAULT_INPUT = "1004";
+  var DEFAULT_PW = "1004-churchinfo";
+  var BOARDS = ["recruit", "support", "building", "market", "mou", "local", "family"];
 
-  function readAll() {
-    try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
-  }
-  function writeAll(o) {
-    try { localStorage.setItem(KEY, JSON.stringify(o)); return true; }
-    catch (e) {
-      /* 저장 공간 초과 — 사진을 뺀 뒤 다시 시도 */
-      return false;
-    }
+  /* ── 화면 상태 ───────────────────────────── */
+  var S = {
+    mode: "loading",            // loading | server | local
+    admin: false,               // 관리자로 로그인했는지
+    posts: {},                  // 게시판별 글 목록
+    notices: [],
+    settings: { approvalOn: true },
+    members: []                 // 관리자만 내려받습니다
+  };
+
+  var listeners = [];
+  var readyQueue = [];
+  var isReady = false;
+  var bootPromise = null;
+  var loadStarted = {};
+  var db = null;
+  var authObj = null;
+
+  function emit() {
+    listeners.forEach(function (fn) { try { fn(); } catch (e) { if (window.console) console.error(e); } });
   }
 
+  function done() {
+    isReady = true;
+    var q = readyQueue; readyQueue = [];
+    q.forEach(function (fn) { try { fn(); } catch (e) { if (window.console) console.error(e); } });
+  }
+
+  /* ── 도우미 ───────────────────────────── */
   function today() {
     var d = new Date();
     function p(n) { return (n < 10 ? "0" : "") + n; }
     return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
   }
 
-  /* 확인용 비밀번호 보관용(브라우저 안에서만 쓰는 간단한 변환) */
+  /* 예전 확인용 사이트에서 쓰던 간단한 변환 (이전 자료 호환용) */
   function hash(s) {
     var h = 5381, i;
     s = String(s || "");
     for (i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) & 0xffffffff;
     return "h" + (h >>> 0).toString(36);
+  }
+
+  /* 새 비밀번호 변환 — SHA-256 (서버에 원문을 두지 않습니다) */
+  function hashPw(s) {
+    s = String(s || "");
+    if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+      var buf = new TextEncoder().encode("ci1:" + s);
+      return window.crypto.subtle.digest("SHA-256", buf).then(function (d) {
+        var a = new Uint8Array(d), out = "";
+        for (var i = 0; i < a.length; i++) out += (a[i] < 16 ? "0" : "") + a[i].toString(16);
+        return "s" + out;
+      });
+    }
+    return Promise.resolve(hash(s));
+  }
+
+  function checkPw(pw, stored) {
+    if (!stored) return Promise.resolve(false);
+    if (stored.indexOf("s") === 0) return hashPw(pw).then(function (v) { return v === stored; });
+    return Promise.resolve(hash(pw) === stored);
   }
 
   function esc(s) {
@@ -50,8 +95,17 @@
     return '<span class="bdg ' + (cls || "soft") + '">' + esc(text) + "</span>";
   }
 
-  var Store = {
-    /* ── 게시글 ── */
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  /* ── 이 브라우저 저장소 (서버에 못 붙었을 때만) ───────── */
+  function readAll() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
+  }
+  function writeAll(o) {
+    try { localStorage.setItem(KEY, JSON.stringify(o)); return true; } catch (e) { return false; }
+  }
+
+  var LOCAL = {
     raw: function (b) {
       var all = readAll();
       if (!all.posts) all.posts = {};
@@ -79,11 +133,6 @@
       if (!opts.all) list = list.filter(function (p) { return p.approved !== false; });
       return list.sort(function (a, c) { return Number(c.no) - Number(a.no); });
     },
-    get: function (b, no) {
-      var list = this.posts(b, { all: true });
-      for (var i = 0; i < list.length; i++) if (String(list[i].no) === String(no)) return list[i];
-      return null;
-    },
     add: function (b, post) {
       var st = this.raw(b);
       var max = 0;
@@ -110,27 +159,9 @@
       else if (st.deleted.indexOf(no) < 0) st.deleted.push(no);
       this.saveRaw(b, st);
     },
-    approve: function (b, no) {
-      var B = window.CI.boards[b];
-      this.update(b, no, { approved: true, status: B.statusDefault || "게시" });
-    },
-    reject: function (b, no) {
-      this.update(b, no, { approved: false, status: "반려" });
-    },
-    pending: function () {
-      var out = [];
-      Object.keys(window.CI.boards).forEach(function (k) {
-        Store.posts(k, { all: true }).forEach(function (p) {
-          if (p.approved === false && p.status !== "반려") out.push({ board: k, post: p });
-        });
-      });
-      return out;
-    },
-
-    /* ── 회원 ── */
     members: function () {
       var all = readAll();
-      if (!all.members) { all.members = window.CI.members.slice(); writeAll(all); }
+      if (!all.members) { all.members = (window.CI.members || []).slice(); writeAll(all); }
       return all.members;
     },
     saveMembers: function (arr) {
@@ -138,34 +169,9 @@
       all.members = arr;
       return writeAll(all);
     },
-    member: function (id) {
-      var m = this.members().filter(function (x) { return x.id === id; });
-      return m.length ? m[0] : null;
-    },
-    addMember: function (m) {
-      var arr = this.members();
-      if (arr.some(function (x) { return x.id === m.id; })) return "dup";
-      m.pwHash = hash(m.pw);
-      delete m.pw;
-      m.status = "승인대기";
-      m.appliedAt = today();
-      arr.push(m);
-      this.saveMembers(arr);
-      return "ok";
-    },
-    setMemberStatus: function (id, status) {
-      var arr = this.members();
-      arr.forEach(function (m) { if (m.id === id) m.status = status; });
-      this.saveMembers(arr);
-    },
-    removeMember: function (id) {
-      this.saveMembers(this.members().filter(function (m) { return m.id !== id; }));
-    },
-
-    /* ── 공지 ── */
     notices: function () {
       var all = readAll();
-      if (!all.notices) { all.notices = window.CI.notices.slice(); writeAll(all); }
+      if (!all.notices) { all.notices = (window.CI.notices || []).slice(); writeAll(all); }
       return all.notices;
     },
     saveNotices: function (arr) {
@@ -173,43 +179,6 @@
       all.notices = arr;
       return writeAll(all);
     },
-    addNotice: function (n) {
-      var arr = this.notices();
-      n.id = "n" + Date.now();
-      n.date = today();
-      n.on = true;
-      arr.unshift(n);
-      this.saveNotices(arr);
-      return n;
-    },
-    updateNotice: function (id, patch) {
-      var arr = this.notices();
-      arr.forEach(function (n) { if (n.id === id) Object.assign(n, patch); });
-      this.saveNotices(arr);
-    },
-    removeNotice: function (id) {
-      this.saveNotices(this.notices().filter(function (n) { return n.id !== id; }));
-    },
-    noticesFor: function (boardKey) {
-      return this.notices().filter(function (n) {
-        return n.on && (n.target === "all" || !boardKey || n.target === boardKey);
-      });
-    },
-
-    /* ── 로그인 상태 (탭을 닫으면 풀림) ── */
-    auth: function () {
-      try { return JSON.parse(sessionStorage.getItem(AUTH)) || null; } catch (e) { return null; }
-    },
-    login: function (m) {
-      sessionStorage.setItem(AUTH, JSON.stringify({ id: m.id, name: m.name, at: Date.now() }));
-      sessionStorage.setItem("ci_family_auth", "1");
-    },
-    logout: function () {
-      sessionStorage.removeItem(AUTH);
-      sessionStorage.removeItem("ci_family_auth");
-    },
-
-    /* ── 사이트 설정 (관리자) ── */
     settings: function () {
       var all = readAll();
       if (!all.settings) { all.settings = { approvalOn: window.CI.config.approvalOn }; writeAll(all); }
@@ -220,14 +189,513 @@
       all.settings = Object.assign(this.settings(), patch);
       writeAll(all);
     },
-
-    /* 초기화 (관리자 화면) */
     reset: function () {
       try { localStorage.removeItem(KEY); } catch (e) {}
+    }
+  };
+
+  /* ── 서버(Firestore) ───────────────────── */
+  function sv() { return db; }
+
+  /* 글 문서 번호 — 게시판마다 번호가 따로라 문서 ID는 "게시판-번호"로 둡니다. */
+  function docId(b, no) { return String(b) + "-" + String(no); }
+
+  function waitAuth() {
+    return new Promise(function (resolve) {
+      var stop = authObj.onAuthStateChanged(function (u) { stop(); resolve(u || null); });
+    });
+  }
+
+  function isAdminUser(u) { return !!(u && u.email === ADMIN_EMAIL); }
+
+  function withTimeout(p, ms) {
+    return new Promise(function (resolve, reject) {
+      var t = setTimeout(function () { reject(new Error("timeout")); }, ms);
+      p.then(function (v) { clearTimeout(t); resolve(v); }, function (e) { clearTimeout(t); reject(e); });
+    });
+  }
+
+  function boot() {
+    if (bootPromise) return bootPromise;
+    bootPromise = withTimeout(new Promise(function (resolve, reject) {
+      if (!window.firebase || !window.FIREBASE_CONFIG) { reject(new Error("no-firebase")); return; }
+      try {
+        if (!window.firebase.apps.length) window.firebase.initializeApp(window.FIREBASE_CONFIG);
+        authObj = window.firebase.auth();
+        db = window.firebase.firestore();
+      } catch (e) { reject(e); return; }
+      waitAuth().then(function (u) { S.admin = isAdminUser(u); resolve(); }, reject);
+    }), 15000).then(function () {
+      S.mode = "server";
+    }, function (err) {
+      if (window.console) console.warn("[교회정보팀] 서버에 연결하지 못해 이 브라우저에 저장합니다.", err && err.message);
+      S.mode = "local";
+      S.notices = LOCAL.notices();
+      S.settings = LOCAL.settings();
+      BOARDS.forEach(function (b) { S.posts[b] = LOCAL.posts(b, { all: true }); });
+      showModeBar();
+    });
+    return bootPromise;
+  }
+
+  function showModeBar() {
+    if (document.getElementById("ciModeBar")) return;
+    var d = document.createElement("div");
+    d.id = "ciModeBar";
+    d.className = "ci-modebar";
+    d.innerHTML = "서버에 연결하지 못했습니다. 지금 쓴 글은 <b>이 브라우저에만</b> 저장됩니다. 잠시 뒤 새로고침해 주세요.";
+    document.body.insertBefore(d, document.body.firstChild);
+  }
+
+  function loadBoard(b, all) {
+    var key = "b:" + b + ":" + (all ? 1 : 0);
+    if (loadStarted[key]) return loadStarted[key];
+    var q = sv().collection("posts").where("board", "==", b);
+    if (!all) q = q.where("approved", "==", true);
+    loadStarted[key] = q.get().then(function (snap) {
+      var list = snap.docs.map(function (d) {
+        var v = d.data();
+        return Object.assign({ _id: d.id }, v, { no: Number(v.no || 0) });
+      });
+      S.posts[b] = list;
+      emit();
+    });
+    return loadStarted[key];
+  }
+
+  function loadScope(opts) {
+    opts = opts || {};
+    var jobs = [];
+    if (!loadStarted.settings) {
+      loadStarted.settings = sv().doc("settings/main").get().then(function (snap) {
+        S.settings = Object.assign({ approvalOn: !!(window.CI.config || {}).approvalOn }, snap.exists ? snap.data() : {});
+        emit();
+      });
+      jobs.push(loadStarted.settings);
+    }
+    if (opts.notices && !loadStarted.notices) {
+      loadStarted.notices = sv().collection("notices").get().then(function (snap) {
+        S.notices = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); })
+          .sort(function (a, c) { return String(c.date || "").localeCompare(String(a.date || "")); });
+        emit();
+      });
+      jobs.push(loadStarted.notices);
+    }
+    if (opts.all) {
+      BOARDS.forEach(function (b) { jobs.push(loadBoard(b, S.admin)); });
+      jobs.push(loadScope({ notices: true }));
+    } else if (opts.board && !S.posts[opts.board]) {
+      jobs.push(loadBoard(opts.board, S.admin));
+    }
+    if (opts.members && S.admin && !loadStarted.members) {
+      loadStarted.members = Promise.all([
+        sv().collection("members").get(),
+        sv().collection("memberProfiles").get()
+      ]).then(function (res) {
+        var prof = {};
+        res[1].docs.forEach(function (d) { prof[d.id] = d.data(); });
+        S.members = res[0].docs.map(function (d) {
+          var m = Object.assign({ id: d.id }, d.data());
+          var p = prof[d.id] || {};
+          m.name = m.name || p.name || "";
+          m.church = p.church || m.church || "";
+          m.presby = p.presby || m.presby || "";
+          m.tel = p.tel || m.tel || "";
+          return m;
+        }).sort(function (a, c) { return String(c.appliedAt || "").localeCompare(String(a.appliedAt || "")); });
+        emit();
+      });
+      jobs.push(loadStarted.members);
+    }
+    return Promise.all(jobs);
+  }
+
+  function load(opts) {
+    return boot().then(function () {
+      if (S.mode !== "server") return null;
+      return loadScope(opts || {});
+    });
+  }
+
+  /* ── 게시글 ───────────────────────────── */
+  function sorted(list) {
+    return list.slice().sort(function (a, c) { return Number(c.no) - Number(a.no); });
+  }
+
+  function maxNo(b) {
+    var max = 0;
+    (S.posts[b] || []).forEach(function (p) { if (Number(p.no) > max) max = Number(p.no); });
+    if (S.mode === "local") {
+      LOCAL.posts(b, { all: true }).forEach(function (p) { if (Number(p.no) > max) max = Number(p.no); });
+    }
+    return max;
+  }
+
+  function ensureAuth() {
+    if (S.mode !== "server") return Promise.resolve(null);
+    return waitAuth().then(function (u) {
+      if (u) return u;
+      return authObj.signInAnonymously().then(function (r) { return r.user; });
+    });
+  }
+
+  var Store = {
+    /* 상태 */
+    isAdmin: function () { return !!S.admin; },
+    mode: function () { return S.mode; },
+    ready: function (fn) {
+      if (isReady) { try { fn(); } catch (e) { if (window.console) console.error(e); } return; }
+      readyQueue.push(fn);
+    },
+    load: load,
+    on: function (fn) { listeners.push(fn); },
+
+    /* 게시글 */
+    posts: function (b, opts) {
+      opts = opts || {};
+      if (S.mode === "local") return LOCAL.posts(b, opts);
+      var list = sorted(S.posts[b] || []);
+      if (!opts.all) list = list.filter(function (p) { return p.approved !== false; });
+      return list;
+    },
+    get: function (b, no) {
+      var list = this.posts(b, { all: true });
+      for (var i = 0; i < list.length; i++) if (String(list[i].no) === String(no)) return list[i];
+      return null;
+    },
+    getOrFetch: function (b, no) {
+      var found = this.get(b, no);
+      if (found || S.mode !== "server") return Promise.resolve(found);
+      return sv().collection("posts").doc(docId(b, no)).get().then(function (snap) {
+        if (!snap.exists) return null;
+        var p = Object.assign({ _id: snap.id }, snap.data(), { no: Number(snap.data().no || 0) });
+        if (p.board !== b) return null;
+        (S.posts[b] = S.posts[b] || []).push(p);
+        return p;
+      });
+    },
+    add: function (b, post) {
+      if (S.mode === "local") return Promise.resolve(LOCAL.add(b, post));
+      var B = window.CI.boards[b];
+      var on = this.settings().approvalOn;
+      return ensureAuth().then(function (u) {
+        var no = maxNo(b) + 1;
+        var doc = Object.assign({}, clone(post), {
+          board: b, no: no, date: post.date || today(),
+          approved: !on,
+          status: on ? "승인대기" : (B.statusDefault || "게시"),
+          ownerUid: u.uid, createdAt: new Date().toISOString()
+        }, { f: post.f || {}, entries: post.entries || [] });
+        return sv().collection("posts").doc(docId(b, no)).set(doc).then(function () {
+          (S.posts[b] = S.posts[b] || []).push(doc);
+          emit();
+          return doc;
+        });
+      });
+    },
+    update: function (b, no, patch) {
+      if (S.mode === "local") { LOCAL.update(b, no, patch); return Promise.resolve(); }
+      var doc = Object.assign({}, patch);
+      return ensureAuth().then(function () {
+        if (!S.admin) { doc.approved = false; doc.status = "승인대기"; }
+        return sv().collection("posts").doc(docId(b, no)).set(clone(doc), { merge: true });
+      }).then(function () {
+        var cur = Store.get(b, no);
+        if (cur) Object.assign(cur, doc);
+        else (S.posts[b] = S.posts[b] || []).push(Object.assign({ no: Number(no), board: b }, doc));
+        emit();
+      });
+    },
+    remove: function (b, no) {
+      if (S.mode === "local") { LOCAL.remove(b, no); return Promise.resolve(); }
+      return ensureAuth().then(function () {
+        return sv().collection("posts").doc(docId(b, no)).delete();
+      }).then(function () {
+        S.posts[b] = (S.posts[b] || []).filter(function (p) { return String(p.no) !== String(no); });
+        emit();
+      });
+    },
+    approve: function (b, no) {
+      var B = window.CI.boards[b];
+      return this.update(b, no, { approved: true, status: B.statusDefault || "게시" });
+    },
+    reject: function (b, no) {
+      return this.update(b, no, { approved: false, status: "반려" });
+    },
+    pending: function () {
+      var out = [];
+      BOARDS.forEach(function (k) {
+        Store.posts(k, { all: true }).forEach(function (p) {
+          if (p.approved === false && p.status !== "반려") out.push({ board: k, post: p });
+        });
+      });
+      return out;
+    },
+
+    /* 회원 — 개인정보는 관리자만 내려받습니다 */
+    members: function () { return S.mode === "local" ? LOCAL.members() : S.members; },
+    findMember: function (id) {
+      if (S.mode === "local") {
+        var m = LOCAL.members().filter(function (x) { return x.id === id; })[0];
+        return Promise.resolve(m || null);
+      }
+      return sv().collection("members").doc(String(id)).get().then(function (snap) {
+        if (!snap.exists) return null;
+        return Object.assign({ id: snap.id }, snap.data());
+      });
+    },
+    addMember: function (m) {
+      if (S.mode === "local") {
+        var arr = LOCAL.members();
+        if (arr.some(function (x) { return x.id === m.id; })) return Promise.resolve("dup");
+        m.pwHash = hash(m.pw);
+        delete m.pw;
+        m.status = "승인대기";
+        m.appliedAt = today();
+        arr.push(m);
+        LOCAL.saveMembers(arr);
+        return Promise.resolve("ok");
+      }
+      return hashPw(m.pw).then(function (pwHash) {
+        return sv().collection("members").doc(String(m.id)).get().then(function (snap) {
+          if (snap.exists) return "dup";
+          var profile = { id: m.id, name: m.name, church: m.church, presby: m.presby, tel: m.tel, appliedAt: today() };
+          return sv().collection("members").doc(String(m.id)).set({
+            id: m.id, name: m.name, status: "승인대기", appliedAt: today(), pwHash: pwHash
+          }).then(function () {
+            return sv().collection("memberProfiles").doc(String(m.id)).set(profile);
+          }).then(function () { return "ok"; });
+        });
+      });
+    },
+    setMemberStatus: function (id, status) {
+      if (S.mode === "local") {
+        var arr = LOCAL.members();
+        arr.forEach(function (m) { if (m.id === id) m.status = status; });
+        LOCAL.saveMembers(arr);
+        return Promise.resolve();
+      }
+      return sv().collection("members").doc(String(id)).set({ status: status }, { merge: true }).then(function () {
+        S.members.forEach(function (m) { if (m.id === id) m.status = status; });
+        emit();
+      });
+    },
+    removeMember: function (id) {
+      if (S.mode === "local") {
+        LOCAL.saveMembers(LOCAL.members().filter(function (m) { return m.id !== id; }));
+        return Promise.resolve();
+      }
+      return sv().collection("members").doc(String(id)).delete().then(function () {
+        return sv().collection("memberProfiles").doc(String(id)).delete();
+      }).then(function () {
+        S.members = S.members.filter(function (m) { return m.id !== id; });
+        emit();
+      });
+    },
+
+    /* 공지 */
+    notices: function () { return S.mode === "local" ? LOCAL.notices() : S.notices; },
+    noticesFor: function (boardKey) {
+      return this.notices().filter(function (n) {
+        return n.on && (n.target === "all" || !boardKey || n.target === boardKey);
+      });
+    },
+    addNotice: function (n) {
+      if (S.mode === "local") {
+        var arr = LOCAL.notices();
+        n.id = "n" + Date.now();
+        n.date = today();
+        n.on = true;
+        arr.unshift(n);
+        LOCAL.saveNotices(arr);
+        return Promise.resolve(n);
+      }
+      var id = "n" + Date.now();
+      var doc = Object.assign({}, clone(n), { id: id, date: today(), on: true });
+      return sv().collection("notices").doc(id).set(doc).then(function () {
+        S.notices.unshift(doc);
+        emit();
+        return doc;
+      });
+    },
+    updateNotice: function (id, patch) {
+      if (S.mode === "local") {
+        var arr = LOCAL.notices();
+        arr.forEach(function (n) { if (n.id === id) Object.assign(n, patch); });
+        LOCAL.saveNotices(arr);
+        return Promise.resolve();
+      }
+      return sv().collection("notices").doc(String(id)).set(clone(patch), { merge: true }).then(function () {
+        S.notices.forEach(function (n) { if (n.id === id) Object.assign(n, patch); });
+        emit();
+      });
+    },
+    removeNotice: function (id) {
+      if (S.mode === "local") {
+        LOCAL.saveNotices(LOCAL.notices().filter(function (n) { return n.id !== id; }));
+        return Promise.resolve();
+      }
+      return sv().collection("notices").doc(String(id)).delete().then(function () {
+        S.notices = S.notices.filter(function (n) { return n.id !== id; });
+        emit();
+      });
+    },
+
+    /* 로그인 상태 — 목회자 가정지원 회원 */
+    auth: function () {
+      try { return JSON.parse(sessionStorage.getItem(AUTH)) || null; } catch (e) { return null; }
+    },
+    login: function (m) {
+      sessionStorage.setItem(AUTH, JSON.stringify({ id: m.id, name: m.name, admin: !!m.admin, at: Date.now() }));
+      sessionStorage.setItem("ci_family_auth", "1");
+    },
+    logout: function () {
       sessionStorage.removeItem(AUTH);
       sessionStorage.removeItem("ci_family_auth");
     },
+
+    /* 사이트 설정 */
+    settings: function () { return S.mode === "local" ? LOCAL.settings() : S.settings; },
+    setSettings: function (patch) {
+      if (S.mode === "local") { LOCAL.setSettings(patch); return Promise.resolve(); }
+      return sv().doc("settings/main").set(clone(patch), { merge: true }).then(function () {
+        S.settings = Object.assign(S.settings, patch);
+        emit();
+      });
+    },
+
+    /* 관리자 */
+    adminState: function () { return !!S.admin; },
+    adminLogin: function (id, pw) {
+      if (S.mode !== "server") return Promise.reject(new Error("offline"));
+      var email = ADMIN_EMAIL;
+      var isDefault = pw === DEFAULT_INPUT;
+      var fbPw = isDefault ? DEFAULT_PW : pw;
+      var p = (id === ADMIN_ID || id === ADMIN_EMAIL) ? authObj.signInWithEmailAndPassword(email, fbPw) : Promise.reject(new Error("id"));
+      return p.catch(function (err) {
+        if ((err.code === "auth/user-not-found" || err.code === "auth/invalid-credential") && id === ADMIN_ID && isDefault) {
+          return authObj.createUserWithEmailAndPassword(email, fbPw);
+        }
+        throw err;
+      }).then(function (r) {
+        S.admin = isAdminUser(r.user);
+        if (!S.admin) throw new Error("not-admin");
+        loadStarted = {};
+        return loadScope({ all: true, members: true });
+      }).then(function () { return { defaultPw: isDefault }; });
+    },
+    adminLogout: function () {
+      S.admin = false;
+      loadStarted = {};
+      if (S.mode === "server") return authObj.signOut();
+      return Promise.resolve();
+    },
+    changeAdminPassword: function (pw) {
+      var u = authObj.currentUser;
+      if (!u) return Promise.reject(new Error("no-user"));
+      return u.updatePassword(pw);
+    },
+
+    /* 초기화 (관리자 화면) */
+    reset: function () {
+      LOCAL.reset();
+      sessionStorage.removeItem(AUTH);
+      sessionStorage.removeItem("ci_family_auth");
+    },
+
+    /* 이전 브라우저 자료를 서버로 옮기기 */
+    migrateLocal: function () {
+      if (S.mode !== "server") return Promise.resolve({ error: "offline" });
+      var all = readAll();
+      var report = { posts: 0, notices: 0, members: 0, settings: 0, skipped: 0 };
+      var jobs = [];
+      BOARDS.forEach(function (b) {
+        var st = (all.posts || {})[b];
+        if (!st) return;
+        (st.added || []).forEach(function (p) {
+          var no = Number(p.no);
+          jobs.push(sv().collection("posts").doc(String(no)).get().then(function (snap) {
+            if (snap.exists) { report.skipped++; return; }
+            var doc = Object.assign({}, clone(p), { board: b, no: no, approved: p.approved !== false, ownerUid: (authObj.currentUser || {}).uid || "" });
+            return sv().collection("posts").doc(docId(b, no)).set(doc).then(function () { report.posts++; });
+          }));
+        });
+        Object.keys(st.edited || {}).forEach(function (no) {
+          jobs.push(sv().collection("posts").doc(docId(b, no)).set(clone(st.edited[no]), { merge: true }).then(function () { report.posts++; }));
+        });
+      });
+      (all.notices || []).forEach(function (n) {
+        jobs.push(sv().collection("notices").doc(String(n.id)).set(clone(n)).then(function () { report.notices++; }));
+      });
+      (all.members || []).forEach(function (m) {
+        var prof = { id: m.id, name: m.name, church: m.church, presby: m.presby, tel: m.tel, appliedAt: m.appliedAt };
+        var doc = { id: m.id, name: m.name, status: m.status, appliedAt: m.appliedAt, pwHash: m.pwHash || hash(m.pw || "") };
+        jobs.push(sv().collection("members").doc(String(m.id)).get().then(function (snap) {
+          if (snap.exists) { report.skipped++; return; }
+          return sv().collection("members").doc(String(m.id)).set(doc).then(function () {
+            return sv().collection("memberProfiles").doc(String(m.id)).set(prof);
+          }).then(function () { report.members++; });
+        }));
+      });
+      if (all.settings) {
+        jobs.push(sv().doc("settings/main").set(clone(all.settings), { merge: true }).then(function () { report.settings++; }));
+      }
+      return Promise.all(jobs).then(function () {
+        loadStarted = {};
+        return loadScope({ all: true, members: true }).then(function () { return report; });
+      });
+    },
+
+    /* 예시 글 채우기 · 지우기 (관리자) */
+    seedExamples: function () {
+      if (S.mode !== "server") return Promise.resolve({ error: "offline" });
+      var report = { added: 0, skipped: 0 };
+      var jobs = [];
+      BOARDS.forEach(function (b) {
+        ((window.CI.boards[b] || {}).rows || []).forEach(function (r) {
+          var doc = Object.assign({}, clone(r), { board: b, no: Number(r.no), example: true, approved: true });
+          jobs.push(sv().collection("posts").doc(docId(b, r.no)).get().then(function (snap) {
+            if (snap.exists) { report.skipped++; return; }
+            return sv().collection("posts").doc(docId(b, r.no)).set(doc).then(function () { report.added++; });
+          }));
+        });
+      });
+      return Promise.all(jobs).then(function () {
+        loadStarted = {};
+        return loadScope({ all: true, members: true }).then(function () { return report; });
+      });
+    },
+    seedNotices: function () {
+      if (S.mode !== "server") return Promise.resolve(0);
+      var jobs = [], n = 0;
+      ((window.CI || {}).notices || []).forEach(function (nt) {
+        jobs.push(sv().collection("notices").doc(String(nt.id)).get().then(function (snap) {
+          if (snap.exists) return null;
+          return sv().collection("notices").doc(String(nt.id)).set(clone(nt)).then(function () { n++; });
+        }));
+      });
+      return Promise.all(jobs).then(function () {
+        loadStarted = {};
+        return loadScope({ all: true, notices: true, members: true }).then(function () { return n; });
+      });
+    },
+    clearExamples: function () {
+      if (S.mode !== "server") return Promise.resolve(0);
+      var jobs = [], n = 0;
+      BOARDS.forEach(function (b) {
+        (S.posts[b] || []).filter(function (p) { return p.example; }).forEach(function (p) {
+          jobs.push(sv().collection("posts").doc(p._id || docId(b, p.no)).delete().then(function () { n++; }));
+        });
+      });
+      return Promise.all(jobs).then(function () {
+        loadStarted = {};
+        return loadScope({ all: true, members: true }).then(function () { return n; });
+      });
+    },
+
     hash: hash,
+    hashPw: hashPw,
+    checkPw: checkPw,
     today: today
   };
 

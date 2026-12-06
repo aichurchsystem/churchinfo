@@ -15,12 +15,17 @@
     return;
   }
 
-  var noticeText = {
-    ministry: "게시판 예시 · 실제 등록 자료가 아닙니다.",
-    church: "게시판 예시 · 실제 등록 자료가 아닙니다.",
-    local: "게시판 예시 · 실제 판매 정보가 아닙니다.",
-    family: "게시판 예시 · 아래 항목은 검토용이며 실제 지원사업이 아닙니다."
-  }[B.group] || "게시판 예시 · 실제 등록 자료가 아닙니다.";
+  var noticeTextAll = {
+    ministry: "아래 글 중 ‘예시’ 표시가 있는 글은 화면 확인용이며 실제 등록 자료가 아닙니다.",
+    church: "아래 글 중 ‘예시’ 표시가 있는 글은 화면 확인용이며 실제 등록 자료가 아닙니다.",
+    local: "아래 글 중 ‘예시’ 표시가 있는 글은 화면 확인용이며 실제 판매 정보가 아닙니다.",
+    family: "아래 글 중 ‘예시’ 표시가 있는 글은 검토용이며 실제 지원사업이 아닙니다."
+  }[B.group] || "아래 글 중 ‘예시’ 표시가 있는 글은 실제 등록 자료가 아닙니다.";
+  var noticeText = "";
+
+  function hasExample() {
+    return S.posts(key, { all: true }).some(function (p) { return p.example || p.demo; });
+  }
 
   function listFile(b) {
     return {
@@ -52,7 +57,9 @@
   }
 
   function headBlock() {
+    noticeText = hasExample() ? noticeTextAll : "";
     if (B.key === "family") {
+      if (!noticeText) return '<div class="listhead fam"><div><h2><span class="bar"></span>목회자 가정지원 게시판</h2></div></div>' + toolbar();
       return '<div class="listhead fam"><div><h2><span class="bar"></span>목회자 가정지원 게시판</h2></div>' +
         '<p class="notice-line"><i class="ii">i</i>' + noticeText + "</p></div>" + toolbar();
     }
@@ -60,9 +67,10 @@
       var sub = B.subheading || B.heading;
       var h2 = B.key === "mou" ? "MOU 기업 안내" : B.heading;
       var nt = B.key === "mou" ? "화면 구성 예시 · 기업명과 연결 주소는 예시 자료입니다." : noticeText;
-      return '<div class="listhead"><div><h2>' + h2 + "</h2><p>" + sub + '</p></div><p class="notice-line"><i class="ii">i</i>' + nt + "</p></div>" + toolbar();
+      return '<div class="listhead"><div><h2>' + h2 + "</h2><p>" + sub + "</p></div>" +
+        (nt ? '<p class="notice-line"><i class="ii">i</i>' + nt + "</p>" : "") + "</div>" + toolbar();
     }
-    return toolbar() + '<p class="notice-line"><i class="ii">i</i>' + noticeText + "</p>";
+    return toolbar() + (noticeText ? '<p class="notice-line"><i class="ii">i</i>' + noticeText + "</p>" : "");
   }
 
   function noticeStrip() {
@@ -176,6 +184,9 @@
 
   function doSearch(v) { state.q = (v || "").trim(); state.page = 1; render(); }
 
-  render();
-  window.addEventListener("storage", render);
+  root.innerHTML = '<p class="notice-line"><i class="ii">i</i>게시판을 불러오는 중입니다…</p>';
+  var loadedOnce = false;
+  S.load({ board: key, notices: true }).then(function () { loadedOnce = true; render(); });
+  S.on(function () { if (loadedOnce) render(); });
+  window.addEventListener("storage", function () { render(); });
 })();

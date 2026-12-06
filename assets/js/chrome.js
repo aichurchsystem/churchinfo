@@ -27,15 +27,13 @@
 
   /* 오른쪽 위 로그인 표시 */
   var util = document.querySelector(".bn-util");
-  var auth = window.CIUI.Store.auth();
-  document.addEventListener("click", function (e) {
-    var a = e.target.closest ? e.target.closest("[data-logout]") : null;
-    if (!a) return;
-    e.preventDefault();
-    window.CIUI.Store.logout();
-    location.href = a.getAttribute("data-logout-to") || "family-login.html";
-  });
-  if (util) {
+  function drawUtil() {
+    if (!util) return;
+    if (window.CIUI.Store.isAdmin()) {
+      util.innerHTML = '<a href="admin.html"><b>관리자</b></a><span class="sp">|</span><a href="admin.html" data-admin-logout="1">로그아웃</a>';
+      return;
+    }
+    var auth = window.CIUI.Store.auth();
     if (auth) {
       util.innerHTML = '<span class="who"><b>' + U.esc(auth.name) + "</b>님</span>" +
         '<span class="sp">|</span><a href="family-login.html" data-logout="1" data-logout-to="index.html">로그아웃</a>';
@@ -43,4 +41,19 @@
       util.innerHTML = '<a href="family-login.html">로그인</a><span class="sp">|</span><a class="join" href="join.html">회원가입</a>';
     }
   }
+  drawUtil();
+  window.CIUI.Store.on(drawUtil);
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest("[data-logout]") : null;
+    if (!a) return;
+    e.preventDefault();
+    window.CIUI.Store.logout();
+    location.href = a.getAttribute("data-logout-to") || "family-login.html";
+  });
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest("[data-admin-logout]") : null;
+    if (!a) return;
+    e.preventDefault();
+    window.CIUI.Store.adminLogout().then(function () { location.href = "index.html"; });
+  });
 })();

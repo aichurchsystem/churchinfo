@@ -706,3 +706,8 @@ input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
   .ft .right{margin-left:0;text-align:left}
   .demo-tag{display:none}
 }
+
+/* ── 운영판 공통 (2026-12-07) ── */
+.ci-modebar{position:sticky;top:0;z-index:60;background:#FFF4E5;border-bottom:1px solid #F0D3A8;color:#7A5312;font-size:12.5px;line-height:1.6;padding:9px 14px;text-align:center}
+.ci-modebar b{color:#6B4508}
+.ci-loading{padding:16px 0;color:#6E7F95;font-size:12.8px}
