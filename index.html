@@ -33,24 +33,40 @@
     </div>
     <div class="cards">
     <a class="card" href="recruit.html">
-      <span class="ph"><span class="no">01</span><img src="assets/img/c1.jpg" alt=""></span>
-      <span class="bd"><b>목회정보</b><span class="ln"></span><p>사역자 모집·지원과<br>교회건물 정보</p></span>
-      <span class="go"><span>바로가기</span><i>→</i></span>
+      <span class="ph">
+        <img class="s s1" src="assets/img/cards/ministry-1.webp" alt="" loading="lazy">
+        <img class="s s2" src="assets/img/cards/ministry-2.webp" alt="" loading="lazy">
+        <img class="s s3" src="assets/img/cards/ministry-3.webp" alt="" loading="lazy">
+        <span class="no">01</span>
+      </span>
+      <span class="bd"><b>목회정보</b><p>사역자 모집·지원과 교회건물 정보</p><span class="more">바로가기 <i>→</i></span></span>
     </a>
     <a class="card" href="market.html">
-      <span class="ph"><span class="no">02</span><img src="assets/img/c2.jpg" alt=""></span>
-      <span class="bd"><b>교회정보</b><span class="ln"></span><p>벼룩시장과 MOU<br>기업 안내</p></span>
-      <span class="go"><span>바로가기</span><i>→</i></span>
+      <span class="ph">
+        <img class="s s1" src="assets/img/cards/church-1.webp" alt="" loading="lazy">
+        <img class="s s2" src="assets/img/cards/church-2.webp" alt="" loading="lazy">
+        <img class="s s3" src="assets/img/cards/church-3.webp" alt="" loading="lazy">
+        <span class="no">02</span>
+      </span>
+      <span class="bd"><b>교회정보</b><p>벼룩시장과 MOU 기업 안내</p><span class="more">바로가기 <i>→</i></span></span>
     </a>
     <a class="card" href="local.html">
-      <span class="ph"><span class="no">03</span><img src="assets/img/c3.jpg" alt=""></span>
-      <span class="bd"><b>농어촌 교회<br>지원</b><span class="ln"></span><p>농어촌 교회 먹거리와<br>지원 안내</p></span>
-      <span class="go"><span>바로가기</span><i>→</i></span>
+      <span class="ph">
+        <img class="s s1" src="assets/img/cards/local-1.webp" alt="" loading="lazy">
+        <img class="s s2" src="assets/img/cards/local-2.webp" alt="" loading="lazy">
+        <img class="s s3" src="assets/img/cards/local-3.webp" alt="" loading="lazy">
+        <span class="no">03</span>
+      </span>
+      <span class="bd"><b>농어촌 교회 지원</b><p>농어촌 교회 먹거리와 지원 안내</p><span class="more">바로가기 <i>→</i></span></span>
     </a>
     <a class="card" href="family-login.html">
-      <span class="ph"><span class="no">04</span><img src="assets/img/c4.jpg" alt=""></span>
-      <span class="bd"><b>목회자<br>가정지원</b><span class="ln"></span><p>목회자 가정을 위한<br>소식과 지원 안내</p></span>
-      <span class="go"><span>바로가기</span><i>→</i></span>
+      <span class="ph">
+        <img class="s s1" src="assets/img/cards/family-1.webp" alt="" loading="lazy">
+        <img class="s s2" src="assets/img/cards/family-2.webp" alt="" loading="lazy">
+        <img class="s s3" src="assets/img/cards/family-3.webp" alt="" loading="lazy">
+        <span class="no">04</span>
+      </span>
+      <span class="bd"><b>목회자 가정지원</b><p>목회자 가정을 위한 소식과 지원</p><span class="more">바로가기 <i>→</i></span></span>
     </a>
     </div>
     <div class="guide">
@@ -95,5 +111,26 @@
 <script src="assets/js/ui.js?v=20261207"></script>
 <script src="assets/js/chrome.js?v=20261207"></script>
 <script src="assets/js/home.js?v=20261207"></script>
+<script>
+(function(){
+  var cards=[].slice.call(document.querySelectorAll('.cards .card'));
+  if(!cards.length) return;
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  cards.forEach(function(card,i){
+    var imgs=[].slice.call(card.querySelectorAll('.ph img.s'));
+    if(!imgs.length) return;
+    var cur=0;
+    imgs[0].classList.add('on');
+    if(reduce||imgs.length<2) return;
+    setTimeout(function(){
+      setInterval(function(){
+        imgs[cur].classList.remove('on');
+        cur=(cur+1)%imgs.length;
+        imgs[cur].classList.add('on');
+      },4200);
+    }, i*1100);
+  });
+})();
+</script>
 </body>
 </html>
