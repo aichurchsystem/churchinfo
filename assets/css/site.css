@@ -205,7 +205,9 @@ input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
 .card .ph .no{position:absolute;left:12px;top:12px;z-index:3;height:24px;padding:0 9px;border-radius:4px;
   background:rgba(198,160,82,.94);color:#0B1728;font-size:11px;font-weight:800;letter-spacing:.06em;
   display:grid;place-items:center;box-shadow:0 4px 10px rgba(0,0,0,.25)}
-.card .bd{position:relative;z-index:3;padding:0 18px 20px}
+.card .bd{position:relative;z-index:3;padding:0 18px 20px;transform-origin:left bottom;transition:transform .28s cubic-bezier(.2,.8,.3,1)}
+.card:hover .bd,.card:focus-visible .bd{transform:scale(1.09)}
+.card:active .bd{transform:scale(1.14)}
 .card .bd b{display:block;font-size:21px;font-weight:800;color:#FFFCF5;letter-spacing:-.045em;line-height:1.28;
   text-shadow:0 2px 12px rgba(4,14,26,.55)}
 .card .bd p{margin:8px 0 14px;font-size:12.5px;line-height:1.65;color:#CBD8E7;letter-spacing:-.02em;
@@ -216,6 +218,8 @@ input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
   box-shadow:0 30px 54px rgba(5,18,38,.36),0 6px 14px rgba(5,18,38,.22)}
 .card:nth-child(even):hover{transform:translateY(-10px) rotateX(4deg) rotateY(3.5deg) scale(1.02)}
 .card:hover .more i{transform:translateX(5px)}
+.card:hover .bd b{text-shadow:0 2px 12px rgba(0,0,0,.55)}
+.card:hover .bd p{color:#E6EEF7}
 .card:hover .ph img.s{animation-play-state:paused}
 .card:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){
