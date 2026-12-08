@@ -59,8 +59,8 @@
   function headBlock() {
     noticeText = hasExample() ? noticeTextAll : "";
     if (B.key === "family") {
-      if (!noticeText) return '<div class="listhead fam"><div><h2><span class="bar"></span>목회자 가정지원 게시판</h2></div></div>' + toolbar();
-      return '<div class="listhead fam"><div><h2><span class="bar"></span>목회자 가정지원 게시판</h2></div>' +
+      if (!noticeText) return '<div class="listhead fam"><div><h2><span class="bar"></span>결혼정보 게시판</h2></div></div>' + toolbar();
+      return '<div class="listhead fam"><div><h2><span class="bar"></span>결혼정보 게시판</h2></div>' +
         '<p class="notice-line"><i class="ii">i</i>' + noticeText + "</p></div>" + toolbar();
     }
     if (B.key === "local" || B.key === "mou") {

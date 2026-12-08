@@ -1,4 +1,4 @@
-/* 목회자 가정지원 로그인 */
+/* 결혼정보 로그인 */
 (function () {
   "use strict";
   var S = window.CIUI.Store;

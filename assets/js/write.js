@@ -111,7 +111,7 @@
     sts.forEach(function (s) { h += '<option' + (post && post.status === s ? " selected" : "") + ">" + s + "</option>"; });
     h += "</select>" + (editing ? "" : '<span class="hint">관리자 확인 전에는 ‘승인대기’로 접수됩니다.</span>') + "</div></div>";
     h += '<div class="frow"><label>안내 확인</label><div class="ctl"><label class="check"><input type="checkbox" id="f_agree"> 게시되는 내용에 개인정보(연락처 등)가 포함될 수 있음을 확인했습니다.</label>' +
-      '<span class="hint">목회자 가정지원 게시판은 회원 승인 후에만 열람할 수 있습니다.</span></div></div>';
+      '<span class="hint">결혼정보 게시판은 회원 승인 후에만 열람할 수 있습니다.</span></div></div>';
     h += "</div></div>";
 
     h += '<div class="fsubmit"><a class="btn btn-line" href="' + (editing ? "item.html?b=" + key + "&no=" + no : listFile(B.key)) + '">취소</a><span class="sp"></span>' +

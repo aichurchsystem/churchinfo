@@ -179,7 +179,7 @@
   function membersPanel() {
     var arr = S.members();
     var h = '<div class="apanels one"><div class="apanel">';
-    h += "<h4>회원 승인</h4><p>목회자 가정지원 게시판은 승인된 회원에게만 열립니다. 승인하면 그 아이디로 로그인할 수 있습니다.</p>";
+    h += "<h4>회원 승인</h4><p>결혼정보 게시판은 승인된 회원에게만 열립니다. 승인하면 그 아이디로 로그인할 수 있습니다.</p>";
     h += '<div class="tscroll"><table class="atbl"><thead><tr><th style="width:92px">신청일</th><th style="width:96px">성명</th>' +
       "<th>교회·노회</th><th style=\"width:120px\">연락처</th><th style=\"width:96px\">상태</th><th style=\"width:160px\">처리</th></tr></thead><tbody>";
     if (!arr.length) h += '<tr><td colspan="6" class="empty-td">신청한 회원이 없습니다.</td></tr>';

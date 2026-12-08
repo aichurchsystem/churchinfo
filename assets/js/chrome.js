@@ -14,7 +14,7 @@
     });
   }
   var t = document.getElementById("bnTitle");
-  if (t && B) t.textContent = B.locked ? "목회자 가정지원" : B.menu;
+  if (t && B) t.textContent = B.locked ? "결혼정보" : B.menu;
 
   /* 푸터 — 총회 주소·대표전화 (data.js config 한 곳에서 고칩니다) */
   var cfg = window.CI && window.CI.config;

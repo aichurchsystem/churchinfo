@@ -541,7 +541,7 @@
       });
     },
 
-    /* 로그인 상태 — 목회자 가정지원 회원 */
+    /* 로그인 상태 — 결혼정보 회원 */
     auth: function () {
       try { return JSON.parse(sessionStorage.getItem(AUTH)) || null; } catch (e) { return null; }
     },
