@@ -74,7 +74,8 @@
         h += '<label class="filebox" for="' + id + '"><b>사진 선택</b><span id="fname_' + f.k + '">' +
           (post && post.photoData ? "등록된 사진 있음 (새로 고르면 바뀝니다)" : "선택된 사진이 없습니다.") + "</span></label>" +
           '<input type="file" id="' + id + '" name="' + f.k + '" accept="image/*" style="display:none">' +
-          '<span class="thumb" id="thumb_' + f.k + '" hidden><img alt="사진 미리보기"></span>';
+          '<span class="thumb" id="thumb_' + f.k + '" hidden><img alt="사진 미리보기"></span>' +
+          '<span class="hint">권장 1,200×900px · 최소 600×600px · 8MB 이하 · 올리면 긴 쪽 900px로 줄여 저장</span>';
       } else {
         h += '<input type="text" id="' + id + '" name="' + f.k + '" value="' + U.esc(v) + '"' + (f.req ? " required" : "") + ">";
       }
@@ -135,6 +136,7 @@
           rd.onload = function () {
             var img = new Image();
             img.onload = function () {
+              if (nm && Math.max(img.width, img.height) < 600) nm.textContent = f.name + " — 사진이 작아 흐를 수 있습니다(권장 1,200×900px)";
               var max = 900, w = img.width, hh = img.height;
               if (w > max || hh > max) { var r = Math.min(max / w, max / hh); w = Math.round(w * r); hh = Math.round(hh * r); }
               var cv = document.createElement("canvas");
