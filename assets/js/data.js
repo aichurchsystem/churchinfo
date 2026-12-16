@@ -140,10 +140,10 @@
   B.building = {
     key: "building", name: "교회건물", menu: "목회정보", group: "ministry",
     writeLabel: "건물 글쓰기", unit: "건물 정보",
-    heading: "교회 건물의 매매·임대 정보",
+    heading: "교회 건물의 매매·전세·월세 정보",
     statusDefault: "등록중",
     filters: [
-      { key: "div", label: "전체 거래", opts: ["전체 거래", "매매", "임대"] },
+      { key: "div", label: "전체 거래", opts: ["전체 거래", "매매", "전세", "월세"] },
       { key: "presby", label: "전체 노회", opts: PRESB },
       { key: "region", label: "전체 지역", opts: REGIONS }
     ],
@@ -156,17 +156,17 @@
     docClose: "건물 설명과 사진, 거래 조건, 문의처 등 일반게시글 형태로 등록합니다.",
     rows: rows([
       ["매매", "교회 건물 매매 안내", "미정", "협의", "등록중", "—", "미정"],
-      ["임대", "예배 공간 임대 안내", "미정", "협의", "등록중", "—", "미정"],
+      ["전세", "예배 공간 전세 안내", "미정", "협의", "등록중", "—", "미정"],
       ["매매", "단독 교회 건물 매매", "미정", "협의", "등록중", "—", "미정"],
-      ["임대", "상가 교회 공간 임대", "미정", "협의", "등록중", "—", "미정"],
+      ["전세", "상가 교회 공간 전세", "미정", "협의", "등록중", "—", "미정"],
       ["매매", "교회 건물 매매 안내", "미정", "협의", "마감", "—", "미정"],
-      ["임대", "예배당 임대 안내", "미정", "협의", "마감", "—", "미정"],
+      ["월세", "예배당 월세 안내", "미정", "협의", "마감", "—", "미정"],
       ["매매", "성전 매매 (경기 화성)", "경기 화성", "3억 8,000만 원", "등록중", "2026-11-24", "지하 1층·지상 2층 82평", "경기노회"],
-      ["임대", "예배 공간 임대 (서울 강서)", "서울 강서", "보증 3,000/월 120만 원", "등록중", "2026-11-17", "3층 46평", "서울서부노회"],
+      ["월세", "예배 공간 월세 (서울 강서)", "서울 강서", "보증 3,000/월 120만 원", "등록중", "2026-11-17", "3층 46평", "서울서부노회"],
       ["매매", "개척 교회 건물 매매", "인천 계양", "2억 4,000만 원", "마감", "2026-11-09", "지상 2층 64평", "인천노회"]
     ]),
     fields: [
-      { k: "deal", l: "거래 구분", req: 1, type: "select", opts: ["매매", "임대"] },
+      { k: "deal", l: "거래 구분", req: 1, type: "select", opts: ["매매", "전세", "월세"] },
       { k: "presby", l: "소속 노회", type: "select", opts: PRESB.slice(1) },
       { k: "region", l: "지역", req: 1, type: "select", opts: REGIONS.slice(1) },
       { k: "area", l: "건물 면적", req: 1, hint: "예) 지상 2층 82평" },
@@ -225,7 +225,7 @@
     writeLabel: "기업 등록", unit: "협약 기업", searchOnly: true, adminOnly: true,
     heading: "협약 기업을 확인하고 기업 홈페이지로 바로 이동할 수 있습니다.",
     filters: [
-      { key: "div", label: "전체 분야", opts: ["전체 분야", "화훼", "성구", "행사 용품", "방송·음향", "기타"] }
+      { key: "div", label: "전체 분야", opts: ["전체 분야", "화훼", "성구", "행사·기념품", "방송·음향", "성의", "전도용품", "자동차정비", "기타"] }
     ],
     cols: [
       { k: "no", l: "번호", c: "no", w: 62 }, { k: "div", l: "분야", w: 100 }, { k: "title", l: "기업명", c: "ti", w: 170 },
@@ -237,13 +237,13 @@
     rows: [
       { no: 5, div: "화훼", title: "가나화훼농원", etc: "절기·행사 꽃 장식 15% 할인, 주문 배송비 지원", link: "https://example.com/gana-flower", status: "", date: "2026-11-24", approved: true },
       { no: 4, div: "성구", title: "한길성구", etc: "성구·교회용품 10% 할인, 성찬기 무료 대여", link: "https://example.com/hangil", status: "", date: "2026-11-18", approved: true },
-      { no: 3, div: "행사 용품", title: "두루행사", etc: "행사 물품 대여료 10% 할인", link: "https://example.com/duru", status: "", date: "2026-11-11", approved: true },
+      { no: 3, div: "행사·기념품", title: "두루행사", etc: "행사 물품 대여료 10% 할인", link: "https://example.com/duru", status: "", date: "2026-11-11", approved: true },
       { no: 2, div: "방송·음향", title: "소리길미디어", etc: "음향 장비 구입 5% 할인, 연 1회 무료 점검", link: "https://example.com/sorigil", status: "", date: "2026-11-04", approved: true },
       { no: 1, div: "기타", title: "나눔기획", etc: "교회 행사 기획 자문, 인쇄물 교정 지원", link: "https://example.com/nanum-plan", status: "", date: "2026-10-28", approved: true }
     ],
     fields: [
       { k: "company", l: "기업명", req: 1 },
-      { k: "div", l: "분야", req: 1, type: "select", opts: ["화훼", "성구", "행사 용품", "방송·음향", "기타"] },
+      { k: "div", l: "분야", req: 1, type: "select", opts: ["화훼", "성구", "행사·기념품", "방송·음향", "성의", "전도용품", "자동차정비", "기타"] },
       { k: "content", l: "협약 내용", req: 1 },
       { k: "intro", l: "기업 소개", type: "textarea" },
       { k: "link", l: "연결 주소", req: 1, hint: "https:// 부터 적어 주세요. 새 창으로 열립니다." }
@@ -254,8 +254,8 @@
   B.local = {
     key: "local", name: "농어촌 교회 지원", menu: "농어촌 교회 지원", group: "local",
     writeLabel: "상품 글쓰기", unit: "상품 안내",
-    heading: "농어촌 교회 먹거리·지원 안내",
-    subheading: "농어촌 교회의 먹거리와 지원 소식을 안내합니다.",
+    heading: "농어촌 교회 생산품 판매 지원",
+    subheading: "농어촌 교회의 생산품 판매와 지원 소식을 안내합니다.",
     statusDefault: "판매중",
     filters: [
       { key: "div", label: "전체 품목", opts: ITEMS },
