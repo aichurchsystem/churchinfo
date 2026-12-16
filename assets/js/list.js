@@ -11,7 +11,7 @@
   var state = { page: 1, div: "", region: "", presby: "", q: "" };
 
   if (B.locked && !S.auth()) {
-    location.replace("family-login.html?next=" + encodeURIComponent(location.pathname.split("/").pop() + location.search));
+    location.replace("join.html?next=" + encodeURIComponent(location.pathname.split("/").pop() + location.search));
     return;
   }
 

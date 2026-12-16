@@ -9,7 +9,7 @@
   if (!B || !host) return;
 
   if (B.locked && !S.auth()) {
-    location.replace("family-login.html?next=" + encodeURIComponent("item.html?b=" + key + "&no=" + no));
+    location.replace("join.html?next=" + encodeURIComponent("item.html?b=" + key + "&no=" + no));
     return;
   }
 

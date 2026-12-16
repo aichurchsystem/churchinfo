@@ -25,7 +25,9 @@
     });
   }
 
-  /* 오른쪽 위 로그인 표시 */
+  /* 오른쪽 위 로그인 표시
+     ▸ 일반인은 로그인 없이 모든 메뉴를 보므로, 로그인하지 않은 상태에서는 아무것도 표시하지 않습니다.
+     ▸ 관리자·결혼정보 회원이 로그인한 경우에만 이름과 로그아웃을 보여 줍니다. */
   var util = document.querySelector(".bn-util");
   function drawUtil() {
     if (!util) return;
@@ -38,7 +40,7 @@
       util.innerHTML = '<span class="who"><b>' + U.esc(auth.name) + "</b>님</span>" +
         '<span class="sp">|</span><a href="family-login.html" data-logout="1" data-logout-to="index.html">로그아웃</a>';
     } else {
-      util.innerHTML = '<a href="family-login.html">로그인</a><span class="sp">|</span><a class="join" href="join.html">회원가입</a>';
+      util.innerHTML = "";
     }
   }
   drawUtil();

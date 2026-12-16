@@ -14,9 +14,15 @@
 | 목회정보 — 목회자 모집·목회자 지원·교회건물 | `recruit.html` · `support.html` · `building.html` |
 | 교회정보 — 벼룩시장·MOU | `market.html` · `mou.html` |
 | 농어촌 교회 지원 | `local.html` |
-| 결혼정보 — 로그인·게시판·회원가입·아이디 찾기 | `family-login.html` · `family.html` · `join.html` · `find.html` |
+| 결혼정보 — 회원가입·로그인(한 화면 두 탭)·게시판·아이디 찾기 | `join.html` · `family-login.html` · `family.html` · `find.html` |
 | 상세·글쓰기 (게시판별 공용) | `item.html?b=게시판&no=번호` · `write.html?b=게시판` |
 | 관리자 | `admin.html` (로그인 · 게시글 승인 · 게시글 관리 · 회원 승인 · 공지 관리 · MOU 주소 · 분류·운영 설정 · 자료 교체 목록 · 백업·복구) |
+
+## 볼 수 있는 범위 (2026-12-16)
+
+- **관리자 화면(`admin.html`)을 뺀 모든 화면은 로그인 없이 누구나 볼 수 있습니다.** 목회정보(모집·지원·교회건물), 교회정보(벼룩시장·MOU), 농어촌 교회 지원, 상세·글쓰기 모두 공개입니다.
+- **결혼정보만 회원제입니다.** `family.html`(목록)·`item.html?b=family`(상세)·`write.html?b=family`(글쓰기)에 로그인 없이 들어오면 `join.html?next=…`로 보내 **회원가입 탭이 먼저 열립니다.** 위쪽 `로그인` 탭으로 로그인 화면을 바로 열 수 있고, `family-login.html?tab=login`으로도 열립니다.
+- 그래서 일반 화면 오른쪽 위에는 로그인·회원가입 링크를 두지 않고, **관리자나 결혼정보 회원이 로그인했을 때만 이름과 로그아웃**을 표시합니다.
 
 ## 저장 구조 (2026-12-07부터 서버)
 

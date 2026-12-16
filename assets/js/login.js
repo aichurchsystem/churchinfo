@@ -46,32 +46,5 @@
     });
   });
 
-  /* 이미 로그인한 경우 */
-  if (S.auth()) {
-    var box = document.querySelector(".loginbox");
-    if (box) {
-      var head = box.querySelector("h1");
-      if (head) head.textContent = "이미 로그인되어 있습니다";
-      var lead = box.querySelector(".lead");
-      if (lead) lead.textContent = S.auth().name + "님으로 로그인되어 있습니다. 게시판으로 이동하거나 로그아웃해 주세요.";
-      var ld = document.querySelector(".login-link");
-      if (ld) ld.style.display = "none";
-      var f = form;
-      f.style.display = "none";
-      var hr = box.querySelector(".hr");
-      if (hr) hr.style.display = "none";
-      var jh = box.querySelector(".join-h"); if (jh) jh.style.display = "none";
-      var jp = box.querySelector(".join-p"); if (jp) jp.style.display = "none";
-      var jb = box.querySelector(".btn-yellow.wide"); if (jb) jb.style.display = "none";
-      var a1 = document.createElement("a");
-      a1.className = "btn btn-navy wide"; a1.href = "family.html"; a1.textContent = "게시판으로";
-      a1.style.cssText = "display:block;width:100%;height:44px;line-height:44px;text-align:center;margin-top:6px";
-      var a2 = document.createElement("button");
-      a2.className = "btn btn-line wide"; a2.type = "button"; a2.textContent = "로그아웃";
-      a2.style.cssText = "display:block;width:100%;height:42px;margin-top:8px";
-      a2.addEventListener("click", function () { S.logout(); location.href = "family-login.html"; });
-      box.insertBefore(a1, box.querySelector(".backlink"));
-      box.insertBefore(a2, box.querySelector(".backlink"));
-    }
-  }
+  /* 이미 회원으로 로그인한 상태는 auth.js가 한 화면에서 안내합니다. */
 })();
