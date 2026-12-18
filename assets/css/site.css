@@ -39,7 +39,7 @@
   --ok-wash:#E4F3EA;
   --shadow:0 10px 26px rgba(15,44,85,.09);
   --shadow-s:0 3px 10px rgba(15,44,85,.06);
-  --max:1180px;
+  --max:1440px;
 }
 
 *,*::before,*::after{box-sizing:border-box}
