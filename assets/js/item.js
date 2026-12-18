@@ -37,7 +37,7 @@
     S.load({ board: key }).then(function () { return S.getOrFetch(key, no); }).then(function (p) {
       if (!p) {
         var sr = sampleRow();
-        if (sr) { render(sampleToPost(sr)); return; }
+        if (sr) { renderFamilySample(sr); return; }
         renderMissing(); return;
       }
       render(p);
@@ -105,6 +105,45 @@
     return;
   }
   startItem();
+
+  /* ── 결혼정보 상세 — 사진을 왼쪽에 크게, 사연은 오른쪽에 (2026-12-19 지시) ── */
+  function renderFamilySample(r) {
+    document.title = (r.etc || "결혼정보") + " · 백석총회 교회정보팀";
+    var mask = function (n) { n = String(n || "").trim(); return n ? n.charAt(0) + "○○" : "○○○"; };
+    var tel = "010-○○○○-○○○○";
+    var meta = [];
+    meta.push('<span><b>' + U.esc(r.gender || "") + '</b></span>');
+    meta.push('<span class="sp"></span><span><b>' + U.esc(mask(r.writer)) + '</b> ' + U.esc(String(r.birth || "")) + '년생</span>');
+    meta.push('<span class="sp"></span><span>' + U.esc(r.region || "") + '</span>');
+    meta.push('<span class="sp"></span><span>' + U.esc(r.marital || "") + '</span>');
+    meta.push('<span class="sp"></span><span>' + U.esc(r.target || "배우자") + ' 찾음</span>');
+    var rows = [
+      ["소속 교회", r.church], ["담임 목사", r.pastor], ["노회", r.presby],
+      ["학력", r.edu], ["지역", r.region], ["혼인", r.marital],
+      ["만남 대상", r.target || "배우자"], ["진행 상태", r.state]
+    ];
+    var h = '<div class="sheet detail fd-sheet">';
+    h += '<div class="fd">';
+    h += '<div class="fd-photo"><img src="' + U.esc(r.photo || "") + '" alt="' + U.esc(mask(r.writer)) + ' 사진">' +
+      '<div class="fd-badge">' + U.esc(r.state || "배우자 구함") + '</div></div>';
+    h += '<div class="fd-body">';
+    h += '<h1 class="fd-title">' + U.esc(r.etc || "결혼정보 등록글") + '</h1>';
+    h += '<div class="fd-meta">' + meta.join("") + '</div>';
+    h += '<dl class="fd-spec">';
+    rows.forEach(function (x) {
+      if (!x[1]) return;
+      h += '<div><dt>' + U.esc(x[0]) + '</dt><dd>' + U.esc(x[1]) + '</dd></div>';
+    });
+    h += '</dl>';
+    h += '<div class="fd-story"><h3>자기소개</h3><p>' + U.nl2br(U.esc(r.intro || "")) + '</p>';
+    if (r.spouse) h += '<h3>배우자 이상형</h3><p>' + U.nl2br(U.esc(r.spouse)) + '</p>';
+    h += '</div>';
+    h += '<div class="fd-tel"><b>연락처</b> ' + U.esc(tel) + ' <span>관리자 승인을 받은 회원에게만 공개됩니다.</span></div>';
+    h += '</div></div>';
+    h += '<div class="foot"><a class="btn btn-navy" href="' + listFile(B.key) + '">목록으로</a></div>';
+    h += '</div>';
+    host.innerHTML = h;
+  }
 
   function renderMissing() {
     document.title = "게시글을 찾을 수 없습니다 · 백석총회 교회정보팀";
