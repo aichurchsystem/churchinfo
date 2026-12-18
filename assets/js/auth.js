@@ -10,6 +10,12 @@
 
   var TEL = "010-9971-5004";
 
+  function nextUrl() {
+    var next = U.qs("next") || "family.html";
+    if (next.indexOf("family.html") < 0 && next.indexOf("item.html") < 0 && next.indexOf("write.html") < 0) next = "family.html";
+    return next;
+  }
+
   function field(id, label, opts) {
     opts = opts || {};
     var req = opts.req ? " <em>*</em>" : "";
@@ -23,29 +29,77 @@
       (opts.hint ? '<span class="hint">' + opts.hint + "</span>" : "") + "</div></div>";
   }
 
-  /* ── 이미 회원으로 로그인한 경우 ── */
-  var signed = S.auth();
-  if (signed) {
+  /* ── 전체 관리자로 로그인한 상태 — 회원가입·승인 안내 없이 바로 ── */
+  function showAdminSigned() {
     box.innerHTML =
-      '<h1>이미 회원으로 로그인되어 있습니다</h1>' +
-      '<p class="lead">' + U.esc(signed.name || signed.id) + '님으로 로그인되어 있습니다.<br>' +
-        '결혼정보 게시판으로 바로 이동하실 수 있습니다.</p>' +
-      '<a class="btn btn-navy wide" href="family.html">결혼정보 게시판으로</a>' +
-      '<button class="btn btn-line wide" type="button" id="authLogout" style="margin-top:8px">로그아웃</button>' +
+      '<h1>관리자로 로그인되어 있습니다</h1>' +
+      '<p class="lead">회원가입·승인 절차 없이 모든 게시판과 관리자 화면을 바로 이용하실 수 있습니다.</p>' +
+      '<a class="btn btn-navy wide" href="admin.html">관리자 화면으로</a>' +
+      '<a class="btn btn-line wide" href="' + U.esc(nextUrl()) + '" style="margin-top:8px">결혼정보 게시판으로</a>' +
+      '<button class="btn btn-line wide" type="button" data-admin-logout="1" style="margin-top:8px">로그아웃</button>' +
       '<a class="backlink" href="index.html">처음 화면으로</a>';
-    var lo = document.getElementById("authLogout");
-    if (lo) lo.addEventListener("click", function () {
-      S.logout();
-      location.href = "join.html";
-    });
+  }
+
+  /* ── 이미 회원으로 로그인한 경우 (승인 전에는 ‘관리자 승인 대기 중’) ── */
+  var signed = S.auth();
+  if (signed && (signed.admin || S.isAdmin())) { showAdminSigned(); return; }
+  if (!signed) {
+    /* 관리자 화면에서 로그인해 둔 관리자 세션도 바로 안내합니다. */
+    S.load({}).then(function () { if (S.isAdmin()) showAdminSigned(); });
+  }
+  if (signed) {
+    var shown = "";
+    var drawSigned = function () {
+      var a = S.auth() || {};
+      var st = S.memberStatus();
+      shown = st;
+      var who = U.esc(a.name || a.id || "");
+      var logoutBtn = '<button class="btn btn-line wide" type="button" id="authLogout" style="margin-top:8px">로그아웃</button>';
+      if (st === "승인") {
+        box.innerHTML =
+          '<h1>이미 회원으로 로그인되어 있습니다</h1>' +
+          '<p class="lead">' + who + '님으로 로그인되어 있습니다.<br>' +
+            '결혼정보 게시판으로 바로 이동하실 수 있습니다.</p>' +
+          '<a class="btn btn-navy wide" href="' + U.esc(nextUrl()) + '">결혼정보 게시판으로</a>' + logoutBtn +
+          '<a class="backlink" href="index.html">처음 화면으로</a>';
+      } else if (st === "반려") {
+        box.innerHTML =
+          '<div class="apprbar no"><b>가입 신청이 반려되었습니다.</b> 교회정보팀(' + TEL + ')으로 문의해 주세요.</div>' +
+          '<h1>가입 신청이 반려되었습니다</h1>' +
+          '<p class="lead">' + who + '님의 가입 신청이 반려되었습니다.<br>궁금하신 점은 교회정보팀(' + TEL + ')으로 연락해 주세요.</p>' +
+          logoutBtn + '<a class="backlink" href="index.html">처음 화면으로</a>';
+      } else {
+        /* 가입 즉시 로그인은 되지만, 결혼정보는 관리자 승인 후에 열립니다. */
+        box.innerHTML =
+          '<div class="apprbar"><b>관리자 승인 대기 중</b> 가입이 접수되었습니다. 관리자 승인 후 상세를 열람하실 수 있습니다. 승인되면 이 화면이 저절로 바뀝니다.</div>' +
+          '<h1>가입이 접수되었습니다</h1>' +
+          '<p class="lead">' + who + '님, 가입과 동시에 로그인되었습니다.<br>' +
+            '결혼정보 목록은 누구나 보실 수 있으며, 상세 열람은 관리자 승인 후에 열립니다.<br>' +
+            '승인되면 다시 로그인하지 않으셔도 자동으로 열립니다.<br>문의: 교회정보팀(' + TEL + ')</p>' +
+          '<a class="btn btn-navy wide" href="' + U.esc(nextUrl()) + '">결혼정보 게시판으로</a>' + logoutBtn +
+          '<a class="backlink" href="index.html">처음 화면으로</a>';
+      }
+      var lo = document.getElementById("authLogout");
+      if (lo) lo.addEventListener("click", function () {
+        S.logout();
+        location.href = "join.html";
+      });
+    };
+    drawSigned();
+    /* 관리자가 승인하면 다시 로그인하지 않아도 화면이 바뀌도록 회원 문서를 지켜봅니다. */
+    var onChange = function () { if (S.memberStatus() !== shown) drawSigned(); };
+    S.load({}).then(function () { return S.refreshMember(); }).then(function () {
+      onChange();
+      S.watchMember(onChange);
+    }, function () { S.watchMember(onChange); });
     return;
   }
 
   /* ── 회원가입 + 로그인 탭 ── */
   var joinHtml =
     '<section class="authpane" id="paneJoin" role="tabpanel" aria-labelledby="tabJoin" data-pane="join">' +
-      '<p class="lead">결혼정보 게시판은 회원만 이용하실 수 있습니다.<br>' +
-        "아래 내용을 적어 신청해 주시면 담당자 확인 후 승인됩니다.</p>" +
+      '<p class="lead">결혼정보 목록은 누구나 보실 수 있습니다.<br>' +
+        "가입하시면 바로 로그인되며, 상세 열람은 담당자 승인 후에 열립니다.</p>" +
       '<form id="joinForm" novalidate>' +
         field("j_name", "성명", { req: 1, autocomplete: "name" }) +
         field("j_church", "교회명", { req: 1 }) +
@@ -63,11 +117,12 @@
       '<div id="joinDone" hidden>' +
         '<div class="donebox">' +
           '<span class="ic">✓</span>' +
-          "<h2>가입 신청이 접수되었습니다</h2>" +
-          "<p><b data-name></b>님, 신청해 주셔서 감사합니다.<br>" +
-            '아이디 <b data-id></b> · 담당자가 확인한 뒤 승인됩니다.<br>' +
-            "승인 전에는 로그인하실 수 없으며, 궁금하신 점은 교회정보팀(" + TEL + ")으로 연락해 주세요.</p>" +
-          '<button class="btn btn-navy" type="button" data-tab-go="login">로그인 화면으로</button>' +
+          '<span class="bdg gold" data-status-badge>관리자 승인 대기 중</span>' +
+          "<h2 data-done-title>가입이 접수되었습니다</h2>" +
+          "<p><b data-name></b>님, 가입과 동시에 로그인되었습니다.<br>" +
+            '아이디 <b data-id></b><br>' +
+            '<span data-done-msg>결혼정보 목록은 누구나 보실 수 있습니다. 상세 열람은 관리자 승인 후에 가능하며, 승인되면 다시 로그인하지 않으셔도 이 화면에서 바로 열립니다.</span></p>' +
+          '<a class="btn btn-navy" href="family.html" data-next-link>결혼정보 게시판으로</a>' +
           '<a class="btn btn-line" href="index.html">처음 화면으로</a>' +
         "</div>" +
       "</div>" +
@@ -75,7 +130,7 @@
 
   var loginHtml =
     '<section class="authpane" id="paneLogin" role="tabpanel" aria-labelledby="tabLogin" data-pane="login" hidden>' +
-      '<p class="lead">회원가입 후 담당자 승인을 받으신 아이디로 로그인해 주세요.</p>' +
+      '<p class="lead">가입하신 아이디와 비밀번호로 로그인해 주세요. 승인 전에는 ‘관리자 승인 대기 중’으로 안내됩니다.</p>' +
       '<form id="loginForm" novalidate>' +
         '<div class="lrow"><label for="loginId">아이디</label>' +
           '<input id="loginId" type="text" placeholder="아이디를 입력하세요" autocomplete="username"></div>' +

@@ -1,10 +1,16 @@
-/* 회원가입 신청 */
+/* 회원가입 신청 — 가입이 끝나면 바로 로그인 상태가 되고, 관리자 승인을 기다립니다. */
 (function () {
   "use strict";
-  var S = window.CIUI.Store;
+  var U = window.CIUI, S = U.Store;
   var form = document.getElementById("joinForm");
   if (!form) return;
   var done = document.getElementById("joinDone");
+
+  function nextUrl() {
+    var next = U.qs("next") || "family.html";
+    if (next.indexOf("family.html") < 0 && next.indexOf("item.html") < 0 && next.indexOf("write.html") < 0) next = "family.html";
+    return next;
+  }
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -38,12 +44,27 @@
     }).then(function (r) {
       if (btn) { btn.disabled = false; btn.textContent = "가입 신청"; }
       if (r === "dup") { alert("이미 신청된 아이디입니다. 다른 아이디를 입력해 주세요."); document.getElementById("j_id").focus(); return; }
+      var name = document.getElementById("j_name").value.trim();
+      /* 가입 성공 즉시 로그인 — 승인 전에는 ‘승인대기’ 상태로 남습니다. */
+      S.login({ id: id, name: name, status: "승인대기" });
       form.hidden = true;
       if (done) {
         done.hidden = false;
-        done.querySelector("[data-name]").textContent = document.getElementById("j_name").value.trim();
+        done.querySelector("[data-name]").textContent = name;
         done.querySelector("[data-id]").textContent = id;
+        var nl = done.querySelector("[data-next-link]");
+        if (nl) nl.setAttribute("href", nextUrl());
         done.scrollIntoView({ block: "center", behavior: "smooth" });
+        /* 관리자가 승인하면 다시 로그인하지 않아도 이 화면이 바뀝니다. */
+        S.watchMember(function (st) {
+          if (st !== "승인") return;
+          var badge = done.querySelector("[data-status-badge]");
+          var title = done.querySelector("[data-done-title]");
+          var msg = done.querySelector("[data-done-msg]");
+          if (badge) { badge.className = "bdg navy"; badge.textContent = "승인 완료"; }
+          if (title) title.textContent = "승인이 완료되었습니다";
+          if (msg) msg.innerHTML = "<b>" + U.esc(name) + "</b>님, 관리자 승인이 완료되었습니다.<br>이제 결혼정보 상세를 보실 수 있습니다.";
+        });
       }
     }).catch(function () {
       if (btn) { btn.disabled = false; btn.textContent = "가입 신청"; }

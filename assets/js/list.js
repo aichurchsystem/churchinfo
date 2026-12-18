@@ -10,10 +10,8 @@
   var PAGE = 6;
   var state = { page: 1, div: "", region: "", presby: "", q: "" };
 
-  if (B.locked && !S.auth()) {
-    location.replace("join.html?next=" + encodeURIComponent(location.pathname.split("/").pop() + location.search));
-    return;
-  }
+  /* 결혼정보 목록은 누구나 볼 수 있습니다 (제목·분류·등록일만; 본문·연락처는 목록에 나오지 않음).
+     상세(item.html?b=family)를 열 때 회원가입·로그인과 관리자 승인을 확인합니다. */
 
   var noticeTextAll = {
     ministry: "아래 글 중 ‘예시’ 표시가 있는 글은 화면 확인용이며 실제 등록 자료가 아닙니다.",
@@ -50,6 +48,7 @@
       h += '<span class="sp"></span><a class="btn btn-navy" href="admin.html#mou">기업 정보 관리</a>';
     } else {
       var cls = B.key === "local" ? "btn-navy" : (B.group === "family" ? "btn-navy" : "btn-yellow");
+      /* 결혼정보 ‘등록’은 비회원을 포함해 누구나 누를 수 있습니다(등록한 글은 관리자 확인 후 게시). */
       h += '<span class="sp"></span><a class="btn ' + cls + '" href="write.html?b=' + B.key + '">' + B.writeLabel + "</a>";
     }
     h += "</div>";
@@ -59,13 +58,13 @@
   function headBlock() {
     noticeText = hasExample() ? noticeTextAll : "";
     if (B.key === "family") {
-      if (!noticeText) return '<div class="listhead fam"><div><h2><span class="bar"></span>결혼정보 게시판</h2></div></div>' + toolbar();
+      var famNote = "목록은 누구나 보실 수 있습니다. 글 제목을 누르면 상세로 이어지며, 상세 열람은 회원가입·로그인 후 관리자 승인을 받으신 회원에게 열립니다. 등록은 누구나 하실 수 있고, 등록한 글은 관리자 확인 후 게시됩니다.";
       return '<div class="listhead fam"><div><h2><span class="bar"></span>결혼정보 게시판</h2></div>' +
-        '<p class="notice-line"><i class="ii">i</i>' + noticeText + "</p></div>" + toolbar();
+        '<p class="notice-line"><i class="ii">i</i>' + famNote + "</p></div>" + toolbar();
     }
-    if (B.key === "local" || B.key === "mou") {
+    if (B.key === "local" || B.key === "mou" || B.key === "building") {
       var sub = B.subheading || B.heading;
-      var h2 = B.key === "mou" ? "MOU 기업 안내" : B.heading;
+      var h2 = B.key === "mou" ? "MOU 기업 안내" : (B.key === "building" ? "교회건물 안내" : B.heading);
       var nt = B.key === "mou" ? "화면 구성 예시 · 기업명과 연결 주소는 예시 자료입니다." : noticeText;
       return '<div class="listhead"><div><h2>' + h2 + "</h2><p>" + sub + "</p></div>" +
         (nt ? '<p class="notice-line"><i class="ii">i</i>' + nt + "</p>" : "") + "</div>" + toolbar();

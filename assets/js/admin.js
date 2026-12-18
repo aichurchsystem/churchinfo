@@ -49,6 +49,7 @@
         btn.disabled = false; btn.textContent = "로그인";
         var code = (e2 && e2.code) || "";
         var msg = code === "auth/wrong-password" || code === "auth/invalid-credential" ? "아이디 또는 비밀번호가 맞지 않습니다."
+          : code === "auth/admin-link" ? "관리자 권한을 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요."
           : code === "auth/too-many-requests" ? "시도가 너무 많습니다. 잠시 뒤 다시 시도해 주세요."
             : code === "auth/network-request-failed" ? "인터넷 연결을 확인해 주세요."
               : (e2 && e2.message === "id") ? "관리자 아이디가 아닙니다."
@@ -185,17 +186,19 @@
     if (!arr.length) h += '<tr><td colspan="6" class="empty-td">신청한 회원이 없습니다.</td></tr>';
     arr.forEach(function (m) {
       var cls = m.status === "승인" ? "navy" : m.status === "승인대기" ? "gold" : "gray";
+      var isAdm = m.role === "전체 관리자" || m.admin === true;
       h += "<tr><td>" + U.esc(m.appliedAt || "—") + "</td><td>" + U.esc(m.name) + "</td>" +
-        "<td>" + U.esc(m.church || "—") + (m.presby ? " · " + U.esc(m.presby) : "") + "</td>" +
-        "<td>" + U.esc(m.tel || "—") + "</td><td>" + U.badge(m.status, cls) + "</td>" +
+        "<td>" + (isAdm ? U.esc(m.email || "관리자 계정") : U.esc(m.church || "—") + (m.presby ? " · " + U.esc(m.presby) : "")) + "</td>" +
+        "<td>" + U.esc(m.tel || "—") + "</td><td>" + U.badge(m.status, cls) + (isAdm ? ' <span class="bdg gold">' + U.esc(m.role || "전체 관리자") + "</span>" : "") + "</td>" +
         '<td><div class="acts">' +
-        (m.status !== "승인" ? '<button class="mini ok" data-mok="' + m.id + '">승인</button>' : '<button class="mini" data-mhold="' + m.id + '">승인 취소</button>') +
-        (m.status !== "반려" ? '<button class="mini warn" data-mrj="' + m.id + '">반려</button>' : "") +
-        '<button class="mini warn" data-mdel="' + m.id + '">삭제</button>' +
+        (isAdm ? '<span class="anote">관리자 계정</span>' :
+          ((m.status !== "승인" ? '<button class="mini ok" data-mok="' + m.id + '">승인</button>' : '<button class="mini" data-mhold="' + m.id + '">승인 취소</button>') +
+          (m.status !== "반려" ? '<button class="mini warn" data-mrj="' + m.id + '">반려</button>' : "") +
+          '<button class="mini warn" data-mdel="' + m.id + '">삭제</button>')) +
         "</div></td></tr>";
     });
     h += "</tbody></table></div>";
-    h += '<div class="anote">회원의 교회·연락처는 관리자만 볼 수 있고, 목록은 공개되지 않습니다. 비밀번호는 원문이 아니라 변환값만 저장됩니다.</div>';
+    h += '<div class="anote">회원의 교회·연락처는 관리자만 볼 수 있고, 목록은 공개되지 않습니다. 비밀번호는 원문이 아니라 변환값만 저장됩니다. ‘전체 관리자’ 계정은 승인 상태로 등록된 관리자 계정이며 승인 취소·반려·삭제할 수 없습니다.</div>';
     h += "</div></div>";
     return h;
   }

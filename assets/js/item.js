@@ -8,9 +8,8 @@
   var host = document.getElementById("detail");
   if (!B || !host) return;
 
-  if (B.locked && !S.auth()) {
+  function goJoin() {
     location.replace("join.html?next=" + encodeURIComponent("item.html?b=" + key + "&no=" + no));
-    return;
   }
 
   function listFile(b) {
@@ -29,12 +28,50 @@
       '<a href="' + listFile(B.key) + '">' + B.name + '</a><span class="sp">›</span><b>상세보기</b>';
   }
 
-  host.innerHTML = '<div class="sheet"><p class="notice-line" style="margin:0;padding:18px"><i class="ii">i</i>게시글을 불러오는 중입니다…</p></div>';
+  var opened = false;
+  function startItem() {
+    if (opened) return;
+    opened = true;
+    host.innerHTML = '<div class="sheet"><p class="notice-line" style="margin:0;padding:18px"><i class="ii">i</i>게시글을 불러오는 중입니다…</p></div>';
 
-  S.load({ board: key }).then(function () { return S.getOrFetch(key, no); }).then(function (p) {
-    if (!p) { renderMissing(); return; }
-    render(p);
-  }, function () { renderMissing(); });
+    S.load({ board: key }).then(function () { return S.getOrFetch(key, no); }).then(function (p) {
+      if (!p) { renderMissing(); return; }
+      render(p);
+    }, function () { renderMissing(); });
+  }
+
+  /* 승인 전에는 결혼정보 상세가 열리지 않고 ‘관리자 승인 대기’ 안내를 보여 줍니다.
+     관리자가 승인하면 다시 로그인하지 않아도 이 글이 바로 열립니다. */
+  function waitForApproval() {
+    host.innerHTML = '<div class="sheet"><p class="notice-line" style="margin:0;padding:18px"><i class="ii">i</i>회원 승인 상태를 확인하는 중입니다…</p></div>';
+    function watch() {
+      S.watchMember(function (st) {
+        if (st === "승인") startItem();
+        else host.innerHTML = '<div class="sheet">' + U.waitingHtml(st) + '</div>';
+      });
+    }
+    S.load({}).then(function () { return S.refreshMember(); }).then(function (st) {
+      if (st === "승인") { startItem(); return; }
+      host.innerHTML = '<div class="sheet">' + U.waitingHtml(st) + '</div>';
+      watch();
+    }, function () { host.innerHTML = '<div class="sheet">' + U.waitingHtml(S.memberStatus()) + '</div>'; watch(); });
+  }
+
+  /* 결혼정보(잠긴 게시판) 상세 — 회원가입·로그인과 관리자 승인을 확인합니다.
+     ▸ 전체 관리자(관리자 화면에서 로그인한 세션 포함)는 승인 절차 없이 바로 엽니다.
+     ▸ 승인 전 회원에게는 ‘관리자 승인 대기’ 안내를 보여 주고, 승인되면 자동으로 엽니다. */
+  if (B.locked) {
+    var signedMember = S.auth();
+    if (signedMember && (signedMember.admin || S.isApproved())) { startItem(); return; }
+    if (signedMember) { waitForApproval(); return; }
+    /* 로그인 기록이 없어도 관리자 화면에서 로그인해 둔 관리자 세션일 수 있으므로 연결 상태를 먼저 확인합니다. */
+    S.load({}).then(function () {
+      if (S.isAdmin() || S.isApproved()) { startItem(); return; }
+      if (S.auth()) waitForApproval(); else goJoin();
+    }, function () { goJoin(); });
+    return;
+  }
+  startItem();
 
   function renderMissing() {
     document.title = "게시글을 찾을 수 없습니다 · 백석총회 교회정보팀";

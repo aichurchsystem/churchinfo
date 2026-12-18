@@ -8,29 +8,34 @@
   var host = document.getElementById("form");
   if (!B || !host) return;
 
-  if (B.locked && !S.auth()) {
-    location.replace("join.html?next=" + encodeURIComponent("write.html?b=" + key));
-    return;
+  /* 2026-12-18 확정: 결혼정보 ‘등록’은 비회원을 포함해 누구나 쓸 수 있습니다.
+     등록한 글은 관리자 확인 후에만 게시되고, 상세 열람은 승인받은 회원만 합니다. */
+  var editing = !!no;
+  var opened = false;
+
+  function startWrite() {
+    if (opened) return;
+    opened = true;
+    host.innerHTML = '<p class="notice-line" style="margin:0;padding:18px"><i class="ii">i</i>불러오는 중입니다…</p>';
+
+    S.load({ board: key }).then(function () { return editing ? S.getOrFetch(key, no) : null; }).then(function (post) {
+      if (editing && !post) {
+        host.innerHTML = '<p class="notfound">수정할 글을 찾을 수 없습니다. 목록에서 다시 선택해 주세요.</p>';
+        return;
+      }
+      /* 수정 권한 — 상세 화면에서 비밀번호를 확인한 경우에만 들어옵니다. */
+      if (editing && post.pwHash && sessionStorage.getItem("ci_edit_ok") !== key + ":" + no) {
+        location.replace("item.html?b=" + key + "&no=" + no);
+        return;
+      }
+      sessionStorage.removeItem("ci_edit_ok");
+      start(post);
+    }, function () {
+      host.innerHTML = '<p class="notfound">글을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</p>';
+    });
   }
 
-  var editing = !!no;
-  host.innerHTML = '<p class="notice-line" style="margin:0;padding:18px"><i class="ii">i</i>불러오는 중입니다…</p>';
-
-  S.load({ board: key }).then(function () { return editing ? S.getOrFetch(key, no) : null; }).then(function (post) {
-    if (editing && !post) {
-      host.innerHTML = '<p class="notfound">수정할 글을 찾을 수 없습니다. 목록에서 다시 선택해 주세요.</p>';
-      return;
-    }
-    /* 수정 권한 — 상세 화면에서 비밀번호를 확인한 경우에만 들어옵니다. */
-    if (editing && post.pwHash && sessionStorage.getItem("ci_edit_ok") !== key + ":" + no) {
-      location.replace("item.html?b=" + key + "&no=" + no);
-      return;
-    }
-    sessionStorage.removeItem("ci_edit_ok");
-    start(post);
-  }, function () {
-    host.innerHTML = '<p class="notfound">글을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</p>';
-  });
+  startWrite();
 
   function start(post) {
     function listFile(b) {
@@ -40,19 +45,22 @@
       }[b] || "index.html";
     }
 
-    var titleText = editing ? "게시글 수정" : B.writeLabel.replace(" 글쓰기", "").replace(" 등록", "") + " 글쓰기";
+    var familyWrite = B.key === "family" && !editing;
+    var titleText = editing ? "게시글 수정" : (familyWrite ? "결혼정보 등록" : B.writeLabel.replace(" 글쓰기", "").replace(" 등록", "") + " 글쓰기");
     var crumb = document.getElementById("crumb");
     if (crumb) {
       crumb.innerHTML = '<a href="index.html">홈</a><span class="sp">›</span>' +
-        '<a href="' + listFile(B.key) + '">' + B.name + '</a><span class="sp">›</span><b>' + (editing ? "수정" : "글쓰기") + "</b>";
+        '<a href="' + listFile(B.key) + '">' + B.name + '</a><span class="sp">›</span><b>' + (editing ? "수정" : (familyWrite ? "등록" : "글쓰기")) + "</b>";
     }
-    document.title = (editing ? "글 수정" : B.writeLabel) + " · 백석총회 교회정보팀";
+    document.title = (editing ? "글 수정" : (familyWrite ? "결혼정보 등록" : B.writeLabel)) + " · 백석총회 교회정보팀";
     var pt = document.getElementById("pageTitle");
     if (pt) pt.textContent = titleText;
     var pl = document.getElementById("pageLead");
     if (pl) pl.textContent = editing
       ? "작성한 내용을 고친 뒤 저장해 주세요. 고친 글은 다시 관리자 확인을 거쳐 게시됩니다."
-      : "한글 문서처럼 제목과 본문을 적고, 필요한 경우 파일을 첨부하는 단순한 형식입니다." + (S.settings().approvalOn ? " 등록한 글은 관리자 확인 후에 게시됩니다." : "");
+      : (familyWrite
+        ? "아래 항목을 적어 등록해 주시면 관리자 확인 후 게시됩니다. 이름·연락처·사진 등 개인 정보는 목록에 보이지 않고, 승인된 회원만 상세에서 볼 수 있습니다."
+        : "한글 문서처럼 제목과 본문을 적고, 필요한 경우 파일을 첨부하는 단순한 형식입니다." + (S.settings().approvalOn ? " 등록한 글은 관리자 확인 후에 게시됩니다." : ""));
 
     function val(f) {
       if (!post) return "";
@@ -73,13 +81,14 @@
       } else if (f.type === "file") {
         h += '<label class="filebox" for="' + id + '"><b>사진 선택</b><span id="fname_' + f.k + '">' +
           (post && post.photoData ? "등록된 사진 있음 (새로 고르면 바뀝니다)" : "선택된 사진이 없습니다.") + "</span></label>" +
-          '<input type="file" id="' + id + '" name="' + f.k + '" accept="image/*" style="display:none">' +
+          '<input type="file" id="' + id + '" name="' + f.k + '" accept="' + U.esc(f.accept || "image/*") + '" style="display:none">' +
           '<span class="thumb" id="thumb_' + f.k + '" hidden><img alt="사진 미리보기"></span>' +
-          '<span class="hint">권장 1,200×900px · 최소 600×600px · 8MB 이하 · 올리면 긴 쪽 900px로 줄여 저장</span>';
+          '<span class="hint">' + U.esc(f.hint || "권장 1,200×900px · 최소 600×600px · 8MB 이하 · 올리면 긴 쪽 900px로 줄여 저장") + "</span>" +
+          (f.req ? '<div class="apprbar no" id="err_' + f.k + '" hidden style="margin-top:8px"><b>사진을 꼭 올려 주세요.</b> 사진은 필수입니다. JPG·PNG 1장을 올려 주세요.</div>' : "");
       } else {
         h += '<input type="text" id="' + id + '" name="' + f.k + '" value="' + U.esc(v) + '"' + (f.req ? " required" : "") + ">";
       }
-      if (f.hint) h += '<span class="hint">' + f.hint + "</span>";
+      if (f.hint && f.type !== "file") h += '<span class="hint">' + f.hint + "</span>";
       h += "</div></div>";
       return h;
     }
@@ -130,8 +139,10 @@
         var nm = document.getElementById(nameId);
         if (!f) { if (nm) nm.textContent = "선택된 파일이 없습니다."; return; }
         if (nm) nm.textContent = f.name;
-        if (input.type === "file" && input.accept === "image/*") {
+        if (input.type === "file" && input.accept.indexOf("image/") === 0) {
+          if (input.accept !== "image/*" && !/^image\/(jpeg|png)$/i.test(f.type)) { alert("JPG 또는 PNG 사진만 올려 주세요."); input.value = ""; if (nm) nm.textContent = "선택된 사진이 없습니다."; return; }
           if (f.size > 8 * 1024 * 1024) { alert("사진은 8MB 이하만 올릴 수 있습니다."); input.value = ""; if (nm) nm.textContent = "선택된 사진이 없습니다."; return; }
+          var errBox0 = document.getElementById("err_" + input.id.replace("f_", "")); if (errBox0) errBox0.hidden = true;
           var rd = new FileReader();
           rd.onload = function () {
             var img = new Image();
@@ -158,8 +169,13 @@
     host.querySelector("#writeForm").addEventListener("submit", function (e) {
       e.preventDefault();
       var missing = [];
+      var photoNeed = null;
       B.fields.forEach(function (f) {
-        if (!f.req || f.type === "file") return;
+        if (!f.req) return;
+        if (f.type === "file") {
+          if (!photoData) { photoNeed = f; missing.push(f.l); }
+          return;
+        }
         var el = document.getElementById("f_" + f.k);
         if (el && !String(el.value).trim()) missing.push(f.l);
       });
@@ -169,9 +185,19 @@
       if (!editing && !pwEl.value.trim()) missing.push("비밀번호");
       if (!editing && !document.getElementById("f_agree").checked) missing.push("안내 확인(동의)");
       if (missing.length) {
-        alert("필수 항목을 확인해 주세요.\n· " + missing.join("\n· "));
-        var first = B.fields.filter(function (f) { return missing.indexOf(f.l) >= 0; })[0];
-        var target = missing[0] === "제목" ? titleEl : (first ? document.getElementById("f_" + first.k) : null);
+        var errBox = photoNeed ? document.getElementById("err_" + photoNeed.k) : null;
+        if (errBox) errBox.hidden = false;
+        var others = missing.filter(function (x) { return !(photoNeed && x === photoNeed.l); });
+        if (photoNeed && !others.length) {
+          /* 사진이 없으면 등록을 막고 ‘사진을 꼭 올려 주세요’ 안내를 보여 줍니다. */
+          var pinput = document.getElementById("f_" + photoNeed.k);
+          if (errBox) errBox.scrollIntoView({ block: "center", behavior: "smooth" });
+          if (pinput) pinput.focus();
+          return;
+        }
+        alert((photoNeed ? "사진을 꼭 올려 주세요.\n\n" : "") + "필수 항목을 확인해 주세요.\n· " + others.join("\n· "));
+        var first = B.fields.filter(function (f) { return others.indexOf(f.l) >= 0; })[0];
+        var target = others[0] === "제목" ? titleEl : (first ? document.getElementById("f_" + first.k) : null);
         if (target) { target.focus(); target.scrollIntoView({ block: "center", behavior: "smooth" }); }
         return;
       }
@@ -191,6 +217,7 @@
         if (f.k === "price") data.price = v;
         if (f.k === "area") data.area = v;
         if (f.k === "etc") data.etc = v;
+        if (f.k === "writer") data.writer = v;
         entries.push({ l: f.l, v: v, req: !!f.req });
       });
       if (key === "mou") { data.title = raw.company || data.title; data.etc = raw.content || ""; data.link = raw.link || ""; }
@@ -234,7 +261,16 @@
           data.pwHash = h2;
           return S.add(key, data);
         }).then(function (added) {
-          location.href = "item.html?b=" + key + "&no=" + added.no + "&new=1";
+          /* 등록 직후 안내 — 등록한 글은 관리자 확인 후에만 게시됩니다. */
+          if (pt) pt.textContent = editing ? "게시글 수정" : (familyWrite ? "결혼정보 등록" : titleText);
+          if (pl) pl.textContent = "등록한 글은 관리자 확인 후에 게시됩니다.";
+          host.innerHTML = '<div class="donebox">' +
+            '<span class="ic">✓</span>' +
+            '<h2>등록되었습니다</h2>' +
+            '<p><b>관리자 확인 후 게시됩니다.</b><br>담당자가 확인해 게시하기 전까지는 목록에 보이지 않습니다.</p>' +
+            '<a class="btn btn-navy" href="' + listFile(B.key) + '">' + U.esc(B.name) + ' 목록으로</a>' +
+            '</div>';
+          window.scrollTo({ top: 0, behavior: "smooth" });
         }, fail);
       }
     });

@@ -11,6 +11,16 @@
   var AUTH = "ci_auth_v4";
   var ADMIN_EMAIL = "admin@churchinfo.kr";
   var ADMIN_ID = "Church";
+  /* 전체 관리자 계정 2개 (2026-12-18)
+     ① admin@churchinfo.kr — 기존 관리자 (아이디 Church, 이메일 그대로)
+     ② pjy323@churchinfo.kr — 새 관리자 (아이디 pjy323, 별칭 TJY323 대소문자 무시)
+     Firestore 보안 규칙은 기존 관리자 이메일만 허용하므로, ②로 로그인하면
+     비밀번호를 ②의 Firebase 계정으로 먼저 확인한 뒤 기존 관리자 세션으로 이어 들어갑니다. */
+  var ADMIN_EMAILS = ["admin@churchinfo.kr", "pjy323@churchinfo.kr"];
+  var ADMIN_ALIAS = { "church": "admin@churchinfo.kr", "admin": "admin@churchinfo.kr",
+    "pjy323": "pjy323@churchinfo.kr", "tjy323": "pjy323@churchinfo.kr" };
+  var ADMIN_NAME = "박재용 목사";
+  var ADMIN_ROLE = "전체 관리자";
   /* 기본 비밀번호는 1004 이지만, Firebase 인증은 6자를 요구하므로 내부에서만 덧붙여 씁니다. */
   var DEFAULT_INPUT = "1004";
   var DEFAULT_PW = "1004-churchinfo";
@@ -206,7 +216,20 @@
     });
   }
 
-  function isAdminUser(u) { return !!(u && u.email === ADMIN_EMAIL); }
+  function isAdminUser(u) { return !!(u && u.email && ADMIN_EMAILS.indexOf(String(u.email).toLowerCase()) >= 0); }
+
+  /* 화면에 입력한 관리자 아이디(대소문자 무시) → Firebase 계정 이메일. 모르는 아이디면 "" */
+  function adminEmailFor(id) {
+    var k = String(id == null ? "" : id).trim().toLowerCase();
+    if (!k) return "";
+    if (ADMIN_EMAILS.indexOf(k) >= 0) return k;
+    return ADMIN_ALIAS[k] || "";
+  }
+  function adminAccount(email) {
+    var e = String(email || "").toLowerCase();
+    if (e === "pjy323@churchinfo.kr") return { id: "pjy323", name: ADMIN_NAME, email: e, role: ADMIN_ROLE };
+    return { id: ADMIN_ID, name: ADMIN_NAME, email: ADMIN_EMAIL, role: ADMIN_ROLE };
+  }
 
   function withTimeout(p, ms) {
     return new Promise(function (resolve, reject) {
@@ -546,12 +569,62 @@
       try { return JSON.parse(sessionStorage.getItem(AUTH)) || null; } catch (e) { return null; }
     },
     login: function (m) {
-      sessionStorage.setItem(AUTH, JSON.stringify({ id: m.id, name: m.name, admin: !!m.admin, at: Date.now() }));
+      sessionStorage.setItem(AUTH, JSON.stringify({ id: m.id, name: m.name, admin: !!m.admin, status: m.status || "승인", at: Date.now() }));
       sessionStorage.setItem("ci_family_auth", "1");
     },
     logout: function () {
       sessionStorage.removeItem(AUTH);
       sessionStorage.removeItem("ci_family_auth");
+    },
+
+    /* 회원 승인 상태 — 가입 즉시 로그인하되, 관리자 승인 전에는 ‘승인대기’로 남습니다.
+       상태를 따로 적지 않던 예전 로그인 기록은 승인된 것으로 봅니다. */
+    memberStatus: function () {
+      var a = this.auth();
+      if (!a) return "";
+      return a.status || "승인";
+    },
+    /* 전체 관리자는 승인 상태를 기다리지 않습니다 (회원 기록의 승인 여부와 무관하게 열림). */
+    isApproved: function () { return this.memberStatus() === "승인" || !!S.admin || !!(this.auth() || {}).admin; },
+    syncAuthStatus: function (status, name) {
+      var a = this.auth();
+      if (!a || !status) return;
+      if ((a.status || "승인") === status && (!name || a.name === name)) return;
+      a.status = status;
+      if (name) a.name = name;
+      sessionStorage.setItem(AUTH, JSON.stringify(a));
+      emit();
+    },
+    /* 회원 문서의 현재 상태를 서버에서 다시 읽어 로그인 기록에 반영합니다. */
+    refreshMember: function () {
+      var a = this.auth();
+      if (!a) return Promise.resolve("");
+      if (S.mode === "local") {
+        var m = LOCAL.members().filter(function (x) { return x.id === a.id; })[0];
+        var st = m ? (m.status || "승인대기") : "";
+        this.syncAuthStatus(st, m && m.name);
+        return Promise.resolve(st || this.memberStatus());
+      }
+      if (S.mode !== "server") return Promise.resolve(this.memberStatus());
+      return sv().collection("members").doc(String(a.id)).get().then(function (snap) {
+        if (!snap.exists) return Store.memberStatus();
+        var v = snap.data() || {};
+        var st2 = v.status || "승인대기";
+        Store.syncAuthStatus(st2, v.name || a.name);
+        return st2;
+      }, function () { return Store.memberStatus(); });
+    },
+    /* 관리자가 승인하면 다시 로그인하지 않아도 열리도록 회원 문서의 상태 변화를 지켜봅니다. */
+    watchMember: function (cb) {
+      var a = this.auth();
+      if (!a || S.mode !== "server" || !sv()) return function () {};
+      return sv().collection("members").doc(String(a.id)).onSnapshot(function (snap) {
+        if (!snap.exists) return;
+        var v = snap.data() || {};
+        var st = v.status || "승인대기";
+        Store.syncAuthStatus(st, v.name || a.name);
+        if (cb) cb(st, v);
+      }, function () {});
     },
 
     /* 사이트 설정 */
@@ -564,25 +637,45 @@
       });
     },
 
-    /* 관리자 */
+    /* 관리자 — 전체 관리자 2계정(admin@churchinfo.kr · pjy323@churchinfo.kr/TJY323) */
     adminState: function () { return !!S.admin; },
+    isAdminId: function (id) { return !!adminEmailFor(id); },
+    adminEmailFor: function (id) { return adminEmailFor(id); },
+    adminAccount: function (email) { return adminAccount(email); },
     adminLogin: function (id, pw) {
       if (S.mode !== "server") return Promise.reject(new Error("offline"));
-      var email = ADMIN_EMAIL;
+      var email = adminEmailFor(id);
+      if (!email) return Promise.reject(new Error("id"));
       var isDefault = pw === DEFAULT_INPUT;
-      var fbPw = isDefault ? DEFAULT_PW : pw;
-      var p = (id === ADMIN_ID || id === ADMIN_EMAIL) ? authObj.signInWithEmailAndPassword(email, fbPw) : Promise.reject(new Error("id"));
-      return p.catch(function (err) {
-        if ((err.code === "auth/user-not-found" || err.code === "auth/invalid-credential") && id === ADMIN_ID && isDefault) {
-          return authObj.createUserWithEmailAndPassword(email, fbPw);
-        }
-        throw err;
-      }).then(function (r) {
+
+      function finish(r) {
         S.admin = isAdminUser(r.user);
         if (!S.admin) throw new Error("not-admin");
         loadStarted = {};
-        return loadScope({ all: true, members: true });
-      }).then(function () { return { defaultPw: isDefault }; });
+        return loadScope({ all: true, members: true }).then(function () {
+          var acc = adminAccount(email);
+          return { defaultPw: isDefault, id: acc.id, name: acc.name, email: acc.email, role: acc.role };
+        });
+      }
+
+      if (email === ADMIN_EMAIL) {
+        var fbPw = isDefault ? DEFAULT_PW : pw;
+        return authObj.signInWithEmailAndPassword(ADMIN_EMAIL, fbPw).catch(function (err) {
+          if ((err.code === "auth/user-not-found" || err.code === "auth/invalid-credential") && isDefault) {
+            return authObj.createUserWithEmailAndPassword(ADMIN_EMAIL, fbPw);
+          }
+          throw err;
+        }).then(finish);
+      }
+
+      /* 두 번째 관리자 계정 — 이 계정의 비밀번호로 먼저 확인한 뒤, 기존 관리자 세션으로 이어 들어갑니다. */
+      return authObj.signInWithEmailAndPassword(email, pw).then(function () {
+        return authObj.signInWithEmailAndPassword(ADMIN_EMAIL, DEFAULT_PW).catch(function () {
+          var err = new Error("admin-link");
+          err.code = "auth/admin-link";
+          throw err;
+        });
+      }).then(finish);
     },
     adminLogout: function () {
       S.admin = false;
@@ -699,5 +792,27 @@
     today: today
   };
 
-  window.CIUI = { Store: Store, qs: qs, esc: esc, nl2br: nl2br, badge: badge, today: today, hash: hash };
+  /* 승인 전 회원이 결혼정보 상세(item.html?b=family)를 열 때 보여 줄 안내
+     — 가입은 되어 로그인 상태이지만, 관리자 승인 후에 상세를 열람할 수 있고,
+       승인되면 다시 로그인하지 않아도 화면이 열립니다. */
+  function waitingHtml(status, phrase) {
+    var a = Store.auth() || {};
+    var who = esc(a.name || a.id || "");
+    phrase = phrase || "관리자 승인 후 열람하실 수 있습니다";
+    if (status === "반려") {
+      return '<div class="apprbar no"><b>가입 신청이 반려되었습니다.</b> 교회정보팀(010-9971-5004)으로 문의해 주세요.</div>' +
+        '<div class="donebox"><h2>가입 신청이 반려되었습니다</h2>' +
+        '<p>' + who + '님의 가입 신청이 반려되었습니다.<br>궁금하신 점은 교회정보팀(010-9971-5004)으로 연락해 주세요.</p>' +
+        '<a class="btn btn-line" href="index.html">처음 화면으로</a> ' +
+        '<button class="btn btn-line" type="button" data-logout data-logout-to="join.html">로그아웃</button></div>';
+    }
+    return '<div class="apprbar"><b>관리자 승인 대기 중</b> 가입이 접수되었습니다. ' + esc(phrase) + '. 승인되면 다시 로그인하지 않으셔도 이 화면이 저절로 열립니다.</div>' +
+      '<div class="donebox"><h2>' + esc(phrase) + '</h2>' +
+      '<p><b>' + who + '</b>님, 가입과 동시에 로그인되었습니다.<br>' +
+      '관리자 승인이 완료되면 이 화면이 자동으로 바뀌며, 다시 로그인하지 않으셔도 열립니다.<br>문의: 교회정보팀 010-9971-5004</p>' +
+      '<a class="btn btn-line" href="family.html">결혼정보 목록으로</a> ' +
+      '<button class="btn btn-line" type="button" data-logout data-logout-to="join.html">로그아웃</button></div>';
+  }
+
+  window.CIUI = { Store: Store, qs: qs, esc: esc, nl2br: nl2br, badge: badge, today: today, hash: hash, waitingHtml: waitingHtml };
 })();
