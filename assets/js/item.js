@@ -35,7 +35,11 @@
     host.innerHTML = '<div class="sheet"><p class="notice-line" style="margin:0;padding:18px"><i class="ii">i</i>게시글을 불러오는 중입니다…</p></div>';
 
     S.load({ board: key }).then(function () { return S.getOrFetch(key, no); }).then(function (p) {
-      if (!p) { renderMissing(); return; }
+      if (!p) {
+        var sr = sampleRow();
+        if (sr) { render(sampleToPost(sr)); return; }
+        renderMissing(); return;
+      }
       render(p);
     }, function () { renderMissing(); });
   }
@@ -60,6 +64,35 @@
   /* 결혼정보(잠긴 게시판) 상세 — 회원가입·로그인과 관리자 승인을 확인합니다.
      ▸ 전체 관리자(관리자 화면에서 로그인한 세션 포함)는 승인 절차 없이 바로 엽니다.
      ▸ 승인 전 회원에게는 ‘관리자 승인 대기’ 안내를 보여 주고, 승인되면 자동으로 엽니다. */
+  /* 시연·화면 확인용 예시 글(sample)은 회원 승인 없이도 상세를 보여 줍니다. */
+  function sampleRow() {
+    var rows = (window.CI && CI.boards && CI.boards[key] && CI.boards[key].rows) || [];
+    for (var i = 0; i < rows.length; i++) {
+      if (String(rows[i].no) === String(no) && rows[i].sample) return rows[i];
+    }
+    return null;
+  }
+  function isSamplePost() { return !!sampleRow(); }
+  function sampleToPost(r) {
+    var mask = function (n) { n = String(n || ""); return n ? n.charAt(0) + "○○" : "○○○"; };
+    return {
+      no: r.no, board: key, title: r.etc || "결혼정보 등록글",
+      div: r.div, region: r.region, date: r.date, status: "게시", approved: true,
+      photoData: r.photo || "", sample: 1,
+      entries: [
+        { l: "성별", v: r.gender || "" },
+        { l: "이름", v: mask(r.writer) + " (" + (r.birth || "") + "년생)" },
+        { l: "지역", v: r.region || "" },
+        { l: "혼인", v: r.marital || "" },
+        { l: "만남 대상", v: r.target || "배우자" },
+        { l: "진행 상태", v: r.state || "배우자 구함" },
+        { l: "한 줄 소개", v: r.etc || "" },
+        { l: "자기소개", v: r.intro || "" },
+        { l: "연락처", v: "010-○○○○-○○○○ (관리자 승인 회원에게 공개됩니다)" }
+      ]
+    };
+  }
+  if (B.locked && isSamplePost()) { startItem(); return; }
   if (B.locked) {
     var signedMember = S.auth();
     if (signedMember && (signedMember.admin || S.isApproved())) { startItem(); return; }
@@ -165,9 +198,12 @@
       h += '<div class="files"><b>첨부파일:</b><span class="fx">등록된 첨부파일이 없습니다.</span></div>';
     }
 
-    h += '<div class="foot"><a class="btn btn-navy" href="' + listFile(B.key) + '">목록으로</a>' +
-      '<a class="btn btn-line sm" href="#" id="editBtn">수정</a>' +
-      '<button class="btn btn-line sm" type="button" id="delBtn">삭제</button></div>';
+    h += '<div class="foot"><a class="btn btn-navy" href="' + listFile(B.key) + '">목록으로</a>';
+    if (!p.sample) {
+      h += '<a class="btn btn-line sm" href="#" id="editBtn">수정</a>' +
+        '<button class="btn btn-line sm" type="button" id="delBtn">삭제</button>';
+    }
+    h += "</div>";
     h += "</div>";
     host.innerHTML = h;
 
