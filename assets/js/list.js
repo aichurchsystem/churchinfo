@@ -133,18 +133,19 @@
     var m = String(v || "").match(/\d{4}/);
     return m ? m[0] + "년생" : "";
   }
+  function famNorm(p) {
+    return {
+      no: p.no, photo: p.photoData || p.photo || "", sex: p.gender || p.sex || "",
+      name: p.writer || p.name || "", birth: famYear(p.birth),
+      region: p.addr || p.region || "", mar: p.marital || "",
+      target: p.target || "배우자", state: p.state || "배우자 구함",
+      head: p.etc || p.spouse || p.head || "", story: p.intro || p.story || ""
+    };
+  }
   function famItems() {
     var list = S.posts("family");
     if (list.length) {
-      return list.map(function (p) {
-        return {
-          no: p.no, photo: p.photo || "", sex: p.gender || "",
-          name: p.writer || "", birth: famYear(p.birth),
-          region: p.addr || p.region || "", mar: p.marital || "",
-          target: p.target || "배우자", state: p.state || "배우자 구함",
-          head: p.etc || p.spouse || "", story: p.intro || ""
-        };
-      }).filter(function (p) {
+      return list.map(famNorm).filter(function (p) {
         if (state.q) {
           var hay = [p.name, p.region, p.mar, p.head, p.story].join(" ").toLowerCase();
           if (hay.indexOf(state.q.toLowerCase()) < 0) return false;
@@ -154,7 +155,8 @@
         return true;
       });
     }
-    return ((window.CI && CI.boards.family && CI.boards.family.rows) || []);
+    /* 서버에 글이 없을 때는 화면 확인용 예시 글(CI.boards.family.rows)을 같은 모양으로 바꿔 씁니다. */
+    return ((window.CI && CI.boards.family && CI.boards.family.rows) || []).map(famNorm);
   }
   function famStClass(v) {
     if (v === "완료") return "s3";
@@ -179,7 +181,7 @@
       '<div class="fl-cell">' + U.esc(p.mar || "") + '</div>' +
       '<div><span class="fl-tag ' + tg + '">' + U.esc(p.target || "배우자") + '</span></div>' +
       '<div><span class="fl-tag ' + famStClass(p.state) + '">' + U.esc(p.state || "") + '</span></div>' +
-      '<div class="fl-tel">010-○○○○-○○○○</div>' +
+      '<div class="fl-tel">010-○○○○</div>' +
       '<a class="fl-more" href="item.html?b=family&no=' + encodeURIComponent(p.no) + '">상세보기</a>' +
       '</div>';
   }
