@@ -122,7 +122,97 @@
     });
   }
 
+
+  /* ── 결혼정보 전용 한 줄 목록 (2026-12-19) ── */
+  function famMaskName(v) {
+    var n = String(v || "").trim();
+    if (!n) return "○○○";
+    return n.charAt(0) + "○○";
+  }
+  function famYear(v) {
+    var m = String(v || "").match(/\d{4}/);
+    return m ? m[0] + "년생" : "";
+  }
+  function famItems() {
+    var list = S.posts("family");
+    if (list.length) {
+      return list.map(function (p) {
+        return {
+          no: p.no, photo: p.photo || "", sex: p.gender || "",
+          name: p.writer || "", birth: famYear(p.birth),
+          region: p.addr || p.region || "", mar: p.marital || "",
+          target: p.target || "배우자", state: p.state || "배우자 구함",
+          head: p.etc || p.spouse || "", story: p.intro || ""
+        };
+      }).filter(function (p) {
+        if (state.q) {
+          var hay = [p.name, p.region, p.mar, p.head, p.story].join(" ").toLowerCase();
+          if (hay.indexOf(state.q.toLowerCase()) < 0) return false;
+        }
+        if (state.div && p.mar !== state.div) return false;
+        if (state.region && p.region !== state.region) return false;
+        return true;
+      });
+    }
+    return ((window.CI && CI.boards.family && CI.boards.family.rows) || []);
+  }
+  function famStClass(v) {
+    if (v === "완료") return "s3";
+    if (v === "데이트 중" || v === "대화 중") return "s2";
+    return "s1";
+  }
+  function famRowHtml(p) {
+    var tg = p.target === "선교사" ? "tg2" : "tg";
+    var w = p.sex === "여" ? " w" : "";
+    var img = p.photo
+      ? '<img src="' + U.esc(p.photo) + '" alt="' + U.esc(famMaskName(p.name)) + ' 등록 사진" loading="lazy">'
+      : "";
+    return '<div class="fl-row">' +
+      '<span class="fl-no">No. ' + U.esc(String(p.no)) + '</span>' +
+      '<div class="fl-photo">' + img + '</div>' +
+      '<div class="fl-sexcell"><span class="fl-sex' + w + '">' + U.esc(p.sex || "") + '</span></div>' +
+      '<div class="fl-namebox"><span class="fl-name">' + U.esc(famMaskName(p.name)) +
+        (p.birth ? ' <small>' + U.esc(p.birth) + '</small>' : '') + '</span>' +
+        (p.head ? '<span class="fl-head-txt">' + U.esc(p.head) + '</span>' : '') +
+        (p.story ? '<span class="fl-story">' + U.esc(p.story) + '</span>' : '') + '</div>' +
+      '<div class="fl-cell">' + U.esc(p.region || "미정") + '</div>' +
+      '<div class="fl-cell">' + U.esc(p.mar || "") + '</div>' +
+      '<div><span class="fl-tag ' + tg + '">' + U.esc(p.target || "배우자") + '</span></div>' +
+      '<div><span class="fl-tag ' + famStClass(p.state) + '">' + U.esc(p.state || "") + '</span></div>' +
+      '<div class="fl-tel">010-○○○○-○○○○</div>' +
+      '<a class="fl-more" href="item.html?b=family&no=' + encodeURIComponent(p.no) + '">상세보기</a>' +
+      '</div>';
+  }
+  function renderFamily() {
+    var all = famItems();
+    var pages = Math.max(1, Math.ceil(all.length / PAGE));
+    if (state.page > pages) state.page = pages;
+    var slice = all.slice((state.page - 1) * PAGE, state.page * PAGE);
+    var h = headBlock() + noticeStrip();
+    h += '<div class="fl-list"><div class="fl-head"><span>번호</span><span>사진</span><span>성별</span>' +
+      '<span>이름</span><span>지역</span><span>혼인</span><span>대상</span><span>상태</span>' +
+      '<span>연락처</span><span></span></div>';
+    if (!slice.length) h += '<p class="fl-note">아직 등록된 글이 없습니다.</p>';
+    else slice.forEach(function (p) { h += famRowHtml(p); });
+    h += '</div>';
+    h += '<p class="fl-note">사진·성별·이름(성)·지역·혼인·대상·상태만 공개되며, 연락처와 상세 내용은 승인된 회원만 볼 수 있습니다.</p>';
+    h += '<div class="listfoot"><span class="cnt">전체 <b>' + all.length + '</b>건</span>';
+    if (pages > 1) {
+      h += '<div class="pager">';
+      h += state.page === 1 ? '<span class="na">이전</span>' : '<a href="#" data-p="' + (state.page - 1) + '">이전</a>';
+      for (var i = 1; i <= pages; i++) {
+        h += i === state.page ? '<span class="on">' + i + '</span>' : '<a href="#" data-p="' + i + '">' + i + '</a>';
+      }
+      h += state.page === pages ? '<span class="na">다음</span>' : '<a href="#" data-p="' + (state.page + 1) + '">다음</a>';
+      h += '</div>';
+    }
+    h += '</div>';
+    root.innerHTML = h;
+    bind();
+  }
+
   function render() {
+    if (B.key === "family") return renderFamily();
     var list = filtered();
     var pages = Math.max(1, Math.ceil(list.length / PAGE));
     if (state.page > pages) state.page = pages;
