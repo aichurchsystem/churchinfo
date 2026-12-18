@@ -21,7 +21,7 @@
   if (cfg) {
     document.querySelectorAll("[data-org-addr]").forEach(function (el) { el.textContent = cfg.orgAddr || ""; });
     document.querySelectorAll("[data-org-tel]").forEach(function (el) {
-      el.textContent = "대표전화 " + (cfg.orgTel || "") + " · 팩스 " + (cfg.orgFax || "");
+      el.textContent = "대표전화 " + (cfg.orgTel || "") + " · 팩스 " + (cfg.orgFax || "") + " · 시스템 관리자 박재용 목사 010-5328-3683";
     });
   }
 
