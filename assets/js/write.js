@@ -86,7 +86,7 @@
           '<span class="hint">' + U.esc(f.hint || "권장 1,200×900px · 최소 600×600px · 8MB 이하 · 올리면 긴 쪽 900px로 줄여 저장") + "</span>" +
           (f.req ? '<div class="apprbar no" id="err_' + f.k + '" hidden style="margin-top:8px"><b>사진을 꼭 올려 주세요.</b> 사진은 필수입니다. JPG·PNG 1장을 올려 주세요.</div>' : "");
       } else {
-        h += '<input type="text" id="' + id + '" name="' + f.k + '" value="' + U.esc(v) + '"' + (f.req ? " required" : "") + ">";
+        h += '<input type="text" id="' + id + '" name="' + f.k + '" value="' + U.esc(v) + '"' + (f.req ? " required" : "") + (f.ph ? ' placeholder="' + U.esc(f.ph) + '"' : "") + ">";
       }
       if (f.hint && f.type !== "file") h += '<span class="hint">' + f.hint + "</span>";
       h += "</div></div>";
@@ -97,7 +97,7 @@
     h += '<div class="sec"><h3><span class="n">1</span>게시글 내용</h3><div class="body">';
     h += '<div class="frow"><label for="f_title">제목 <em>*</em></label><div class="ctl">' +
       '<input type="text" id="f_title" name="title" value="' + U.esc(post ? post.title : "") + '" placeholder="예) ' +
-      (key === "local" ? "지역 골 판매 안내" : B.name + " " + B.unit + " 안내") + '" required></div></div>';
+      (key === "local" ? "지역 꿀 판매 안내" : B.name + " " + B.unit + " 안내") + '" required></div></div>';
     B.fields.forEach(function (f) {
       if (f.k === "title") return;
       h += fieldHtml(f);

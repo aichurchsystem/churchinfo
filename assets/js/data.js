@@ -34,7 +34,7 @@
   var PRESB = ["전체 노회", "서울강동노회", "서울동부노회", "서울서부노회", "경기노회", "인천노회", "강원노회", "충북노회", "충남노회", "대전노회", "전북노회", "전남노회", "광주노회", "대구노회", "경북노회", "부산노회", "경남노회", "울산노회", "제주노회"];
 
   /* 지역연결 품목 — 화면 확인용 예시 */
-  var ITEMS = ["전체 품목", "골", "김치", "배추", "도토리묵", "참기름", "기타"];
+  var ITEMS = ["전체 품목", "꿀", "김치", "배추", "도토리묵", "참기름", "기타"];
 
   function rows(list) {
     return list.map(function (r, i) {
@@ -57,7 +57,6 @@
     statusDefault: "모집중",
     filters: [
       { key: "div", label: "전체 직분", opts: ["전체 직분", "후임자", "부목사", "전임사역자", "파트타임"] },
-      { key: "presby", label: "전체 노회", opts: PRESB },
       { key: "region", label: "전체 지역", opts: REGIONS }
     ],
     cols: [
@@ -71,7 +70,7 @@
     fields: [
       { k: "church", l: "교회명", req: 1 },
       { k: "addr", l: "소재지", req: 1, hint: "시·군·구까지 적어 주세요." },
-      { k: "presby", l: "소속 노회", req: 1, type: "select", opts: PRESB.slice(1) },
+      { k: "presby", l: "소속 노회", req: 1, type: "text", ph: "예: 서울강동노회" },
       { k: "div", l: "모집 분야", req: 1, type: "select", opts: ["후임자", "부목사", "전임사역자", "파트타임"] },
       { k: "region", l: "지역", req: 1, type: "select", opts: REGIONS.slice(1) },
       { k: "duty", l: "담당 사역" },
@@ -90,7 +89,6 @@
     statusDefault: "지원중",
     filters: [
       { key: "div", label: "전체 직분", opts: ["전체 직분", "후임자", "부목사", "전임사역자", "파트타임"] },
-      { key: "presby", label: "전체 노회", opts: PRESB },
       { key: "region", label: "전체 지역", opts: REGIONS }
     ],
     cols: [
@@ -103,7 +101,7 @@
     rows: [],
     fields: [
       { k: "name", l: "성명", req: 1 },
-      { k: "presby", l: "소속 노회", req: 1, type: "select", opts: PRESB.slice(1) },
+      { k: "presby", l: "소속 노회", req: 1, type: "text", ph: "예: 서울강동노회" },
       { k: "div", l: "현재 직분", req: 1, type: "select", opts: ["후임자", "부목사", "전임사역자", "파트타임"] },
       { k: "region", l: "희망 지역", req: 1, type: "select", opts: REGIONS.slice(1) },
       { k: "career", l: "사역 경력", hint: "사역 기간과 담당했던 부서를 적어 주세요." },
@@ -120,7 +118,6 @@
     statusDefault: "등록중",
     filters: [
       { key: "div", label: "전체 거래", opts: ["전체 거래", "매매", "전세", "월세"] },
-      { key: "presby", label: "전체 노회", opts: PRESB },
       { key: "region", label: "전체 지역", opts: REGIONS }
     ],
     cols: [
@@ -133,7 +130,7 @@
     rows: [],
     fields: [
       { k: "deal", l: "거래 구분", req: 1, type: "select", opts: ["매매", "전세", "월세"] },
-      { k: "presby", l: "소속 노회", type: "select", opts: PRESB.slice(1) },
+      { k: "presby", l: "소속 노회", type: "text", ph: "예: 서울강동노회" },
       { k: "region", l: "지역", req: 1, type: "select", opts: REGIONS.slice(1) },
       { k: "area", l: "건물 면적", req: 1, hint: "예) 지상 2층 82평" },
       { k: "price", l: "금액", req: 1, hint: "예) 3억 8,000만 원 / 보증 3,000·월 120만 원" },
@@ -208,7 +205,6 @@
     statusDefault: "판매중",
     filters: [
       { key: "div", label: "전체 품목", opts: ITEMS },
-      { key: "presby", label: "전체 노회", opts: PRESB },
       { key: "region", label: "전체 지역", opts: REGIONS }
     ],
     cols: [
@@ -221,14 +217,14 @@
     docClose: "상품 정보와 구매 조건을 확인하신 후 판매자에게 직접 문의해 주세요.",
     rows: [],
     fields: [
-      { k: "presby", l: "소속 노회", req: 1, type: "select", opts: PRESB.slice(1) },
+      { k: "presby", l: "소속 노회", req: 1, type: "text", ph: "예: 서울강동노회" },
       { k: "church", l: "교회명", req: 1 },
       { k: "pastor", l: "담임목사", req: 1 },
       { k: "office", l: "교회 직분", req: 1, hint: "판매자와의 관계를 적어 주세요." },
       { k: "div", l: "품목", req: 1, type: "select", opts: ITEMS.slice(1), hint: "목록의 품목 분류에 쓰입니다." },
       { k: "seller", l: "판매자 성명" },
       { k: "region", l: "생산 지역", req: 1, type: "select", opts: REGIONS.slice(1) },
-      { k: "item", l: "품목 및 원산지", req: 1, hint: "예) 골 / 국내산" },
+      { k: "item", l: "품목 및 원산지", req: 1, hint: "예) 꿀 / 국내산" },
       { k: "volume", l: "용량·수량 및 판매 가격", req: 1 },
       { k: "ship", l: "배송 방법 및 배송비" },
       { k: "contact", l: "주문·문의 연락처", req: 1 },
@@ -279,7 +275,7 @@
       { k: "addr", l: "주소", hint: "거주 지역" },
       { k: "church", l: "소속 교회" },
       { k: "pastor", l: "담임 목사 이름" },
-      { k: "presby", l: "노회", type: "select", opts: PRESB.slice(1) },
+      { k: "presby", l: "노회", type: "text", ph: "예: 서울강동노회" },
       { k: "photo", l: "사진", req: 1, type: "file", accept: "image/jpeg,image/png", hint: "JPG·PNG 1장 · 꼭 올려 주세요 · 8MB 이하" },
       { k: "spouse", l: "배우자 이상형", type: "textarea", hint: "원하는 배우자의 조건·바람을 적어 주세요." },
       { k: "intro", l: "내용", type: "textarea", hint: "자기소개·가정 환경·신앙 생활 등 본인 이야기를 적어 주세요." },
