@@ -122,6 +122,21 @@ input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
 .hero-sub .s+.s{margin-left:.26em}
 
 /* 등장 — 글자마다 아래에서 떠오르며 흐림이 걷힘 */
+/* 주 제목 공통 글자 애니메이션 — index 「백석…채웁시다」와 같은 등장·물결
+   (교회정보·목회정보·농어촌·결혼정보 히어로 h1 에 2026-12-19 적용)
+   ▸ 글자 색은 쓰는 쪽(em 포함) 값을 그대로 두고, 밝기·크기·번짐으로 물결을 냅니다. */
+.hero-anim .w{display:inline-block;white-space:nowrap}
+.hero-anim .ch{display:inline-block;
+  animation:chIn .8s cubic-bezier(.16,.84,.28,1) both, haGlow 4.6s ease-in-out infinite;
+  animation-delay:calc(var(--i) * 0.055s), calc(1.1s + var(--i) * 0.075s)}
+@keyframes haGlow{
+  0%,20%,100%{transform:translateY(0) scale(1);filter:none}
+  4%{transform:translateY(-4px) scale(1.09);filter:brightness(1.22) drop-shadow(0 0 14px rgba(255,226,150,.9))}
+  11%{transform:translateY(-1px) scale(1.02);filter:brightness(1.08) drop-shadow(0 0 6px rgba(255,226,150,.45))}
+}
+@media (prefers-reduced-motion: reduce){
+  .hero-anim .ch{animation:none !important;opacity:1;filter:none;transform:none}
+}
 @keyframes chIn{
   0%{opacity:0;transform:translateY(30px) scale(.8);filter:blur(8px)}
   55%{opacity:1}
