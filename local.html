@@ -8,8 +8,88 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/img/favicon.png" type="image/png">
 <link rel="stylesheet" href="assets/css/site.css?v=2026121822">
+
+<style id="ci-hero">
+/* ─────────────────────────────────────────────────────────────
+   농어촌 교회 지원(시골 교회·생산품) 히어로 — 2026-12-19 라이브 적용
+   ▸ 결혼정보 family.html 픽스본(전체 배경 히어로 · 상단 띠 없음 · 흰 외곽선 제목 · 하단 안내문)을 그대로 옮겼습니다.
+   ▸ 2026-12-19 목사님 픽스 후 라이브 적용(시안과 같은 값).
+   ───────────────────────────────────────────────────────────── */
+body.pg-local{background:#F8F8EC}
+body.pg-local .page{padding:0 0 44px}
+.ci-hero{position:relative;overflow:hidden;isolation:isolate;min-height:600px;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff}
+.ci-hero .ci-bg{position:absolute;inset:0;z-index:-3;background:url("assets/img/local-hero.jpg?v=20261219e") 50% 45%/cover no-repeat}
+.ci-hero .ci-veil{position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,rgba(92,120,72,.28) 0%,rgba(120,146,96,.14) 18%,rgba(250,248,236,.03) 46%,rgba(244,244,226,.26) 100%),radial-gradient(58% 66% at 50% 44%,rgba(250,248,234,.42),rgba(250,248,234,0) 72%)}
+.ci-hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:120px;z-index:-1;background:linear-gradient(180deg,transparent,#F8F8EC);pointer-events:none}
+.ci-hero .ci-spark{position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:
+  radial-gradient(circle at 12% 26%,rgba(255,240,200,.85) 0 2px,transparent 3px),
+  radial-gradient(circle at 84% 18%,rgba(255,240,200,.85) 0 2.5px,transparent 4px),
+  radial-gradient(circle at 72% 62%,rgba(255,240,200,.7) 0 2px,transparent 3px),
+  radial-gradient(circle at 26% 70%,rgba(255,240,200,.65) 0 2px,transparent 3px),
+  radial-gradient(circle at 50% 12%,rgba(255,255,255,.8) 0 1.5px,transparent 3px),
+  radial-gradient(circle at 92% 46%,rgba(255,240,200,.6) 0 1.6px,transparent 3px)}
+.ci-hero-in{position:static;padding:150px 24px 64px;width:100%;max-width:1080px;margin:0 auto}
+.ci-kicker{display:inline-flex;align-items:center;gap:14px;font-size:12.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#48601C;margin-bottom:18px;text-shadow:0 1px 12px rgba(250,252,240,.9)}
+.ci-kicker::before,.ci-kicker::after{content:"";width:46px;height:1px;background:linear-gradient(90deg,transparent,#7E9A4A)}
+.ci-kicker::after{background:linear-gradient(90deg,#7E9A4A,transparent)}
+.ci-hero .ci-orn{display:block;width:220px;height:1px;margin:0 auto 22px;background:linear-gradient(90deg,transparent,#7E9A4A,transparent);position:relative}
+.ci-hero .ci-orn::after{content:"❦";position:absolute;left:50%;top:-13px;transform:translateX(-50%);font-size:16px;color:#7E9A4A}
+.ci-hero h1{font-family:"Noto Serif CJK KR","Noto Serif KR","Nanum Myeongjo",Batang,"바탕",Georgia,serif;font-weight:700;font-size:58px;line-height:1.28;letter-spacing:-0.01em;margin:0 0 16px;display:inline-block;color:#26301D;text-shadow:-1.4px 0 0 #fff,1.4px 0 0 #fff,0 -1.4px 0 #fff,0 1.4px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff,1px 1px 0 #fff,0 3px 22px rgba(255,252,246,.75)}
+.ci-hero h1 em{font-style:normal;color:#4F6A1F;text-shadow:-1.4px 0 0 #fff,1.4px 0 0 #fff,0 -1.4px 0 #fff,0 1.4px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff,1px 1px 0 #fff,0 3px 22px rgba(255,252,246,.75)}
+.ci-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.ci-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 28px;border-radius:999px;font-size:16.5px;font-weight:700;letter-spacing:.01em;cursor:pointer;border:1px solid transparent;transition:.15s;text-decoration:none}
+.ci-btn-gold{background:linear-gradient(180deg,#E9DFA8 0%,#BEB266 100%);color:#26250F;box-shadow:0 10px 26px rgba(60,70,30,.30),inset 0 1px 0 rgba(255,255,255,.6)}
+.ci-btn-gold:hover{filter:brightness(1.05)}
+.ci-btn-ghost{background:rgba(250,248,236,.78);color:#33341E;border-color:rgba(51,52,30,.32);backdrop-filter:blur(4px)}
+.ci-btn-ghost:hover{background:rgba(250,248,236,.95)}
+.ci-hero-note{position:absolute;left:0;right:0;bottom:8px;margin:0 auto;max-width:1000px;display:block;padding:0 20px;border:0;border-radius:0;background:none;box-shadow:none;text-align:center;color:#4D5E1E;font-size:15px;font-weight:700;line-height:1.6;letter-spacing:-.01em;text-shadow:0 1px 12px rgba(252,253,244,.95),0 0 3px rgba(252,253,244,.9)}
+/* 빵 부스러기 — 결혼정보와 같은 자리 */
+.crumb{color:#7C8168;margin:18px 2px 6px;font-size:13.5px;letter-spacing:-.01em}
+.crumb a:hover{color:#7E9A4A}
+.crumb .sp{color:#C6C9AE}
+.crumb b{color:#3E4732;font-weight:700}
+@media (max-width:900px){
+  .ci-hero-in{padding:150px 16px 64px}
+  .ci-hero h1{font-size:34px}
+  .ci-kicker{font-size:11px}
+  .ci-btn{height:46px;padding:0 22px;font-size:15.5px}
+  .crumb{margin:14px 2px 4px}
+}
+@media (max-width:760px){
+  .ci-hero-note{font-size:13px;bottom:6px;padding:0 12px;line-height:1.55}
+}
+
+/* 모바일 제목 — 2026-12-19 목사님 지시(390px에서 제목 글씨가 겹쳐 보임) 반영 */
+@media (max-width:768px){
+  .ci-hero h1{font-size:28px;line-height:1.42;letter-spacing:-.02em;word-break:keep-all;overflow-wrap:normal}
+}
+@media (max-width:560px){
+  .ci-hero h1{font-size:clamp(22px,7vw,28px);line-height:1.45}
+  .ci-hero h1 em{display:block}
+}
+
+body.pg-local .bn{position:absolute;top:0;left:0;right:0;z-index:6;background:transparent;border-bottom:0}
+body.pg-local .bn .bn-pic{display:none}
+body.pg-local .bn::before{background:linear-gradient(180deg,rgba(84,108,66,.34) 0%,rgba(96,120,76,.14) 54%,rgba(96,120,76,0) 100%)}
+body.pg-local .bn::after{display:none}
+body.pg-local .bn-in{min-height:0;padding:16px 0 0}
+body.pg-local .bn-title{display:none}
+body.pg-local .gnb ul{background:rgba(255,255,255,.86);box-shadow:0 8px 22px rgba(20,28,40,.16),inset 0 0 0 1px rgba(255,255,255,.7)}
+body.pg-local .gnb a{color:#2A3444}
+body.pg-local .gnb a:hover{background:rgba(20,28,40,.06);color:#12161F}
+body.pg-local .gnb li+li{border-left-color:rgba(20,28,40,.12)}
+body.pg-local .brand .bt b{color:#1B2430;text-shadow:0 1px 10px rgba(255,255,255,.7)}
+body.pg-local .brand .bt i{color:#3E4A5C}
+body.pg-local .bn.sub .brand .team{color:#3F5A24;font-size:36px;letter-spacing:-.045em;text-shadow:0 2px 14px rgba(255,251,243,.9)}
+body.pg-local .brand .vline{height:34px;background:rgba(27,36,48,.30)}
+body.pg-local .bn-util{color:#2A3444;text-shadow:0 1px 10px rgba(255,255,255,.7)}
+@media (max-width:760px){
+  body.pg-local .bn.sub .brand .team{font-size:23px}
+  body.pg-local .brand .vline{height:22px}
+}
+</style>
 </head>
-<body class="" data-menu="local">
+<body class="pg-local" data-menu="local">
 <header class="bn sub">
   <picture class="bn-pic"><source media="(max-width:760px)" srcset="assets/img/hero-m.jpg"><img class="bn-img" src="assets/img/hero-pc.jpg" alt=""></picture>
   <div class="wrap bn-in">
@@ -24,7 +104,26 @@
     </div>
     <nav class="gnb" aria-label="주요 메뉴"><ul><li data-menu="ministry"><a href="recruit.html">목회정보</a></li><li data-menu="church"><a href="market.html">교회정보</a></li><li class="on" data-menu="local"><a href="local.html">농어촌 교회 지원</a></li><li data-menu="family"><a href="family.html">결혼정보</a></li></ul></nav>
 <div class="bn-title"><b id="bnTitle">농어촌 교회 지원</b></div></div></header>
-<main class="page"><div class="wrap"><div class="sheet"><div id="board" data-board="local"></div></div></div></main><footer class="ft">
+
+<main class="page">
+<section class="ci-hero" aria-label="농어촌 교회 지원 안내">
+  <div class="ci-bg" role="img" aria-label="시골 교회와 수확물이 함께 보이는 배경 사진"></div>
+  <div class="ci-veil"></div>
+  <span class="ci-spark" aria-hidden="true"></span>
+  <div class="ci-hero-in">
+    <span class="ci-kicker">Rural Church · 농어촌 교회 지원</span>
+    <span class="ci-orn" aria-hidden="true"></span>
+    <h1>시골 교회와 함께하는 <em>풍성한 나눔</em></h1>
+    <div class="ci-cta">
+      <a class="ci-btn ci-btn-gold" href="write.html?b=local">상품 글쓰기</a>
+      <a class="ci-btn ci-btn-ghost" href="#ci-list">농어촌 교회 보기</a>
+    </div>
+    <p class="ci-hero-note">백석총회 교회정보팀 농어촌 교회 지원 — 농어촌 교회의 생산품 판매와 지원 소식을 안내합니다. 목록은 누구나 보시고, 등록한 글은 관리자 확인 후 게시됩니다.</p>
+  </div>
+</section>
+<div class="wrap">
+  <div class="crumb"><a href="index.html">홈</a><span class="sp">›</span><a href="local.html">농어촌 교회 지원</a><span class="sp">›</span><b>게시판</b></div>
+  <div class="sheet" id="ci-list"><div id="board" data-board="local"></div></div></div></main><footer class="ft">
   <div class="wrap">
     <div><b>대한예수교장로회 백석총회 교회정보팀</b>
       <div class="ct addr" data-org-addr></div>
