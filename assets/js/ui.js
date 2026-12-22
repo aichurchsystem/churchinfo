@@ -578,11 +578,13 @@
     },
 
     /* 회원 승인 상태 — 가입 즉시 로그인하되, 관리자 승인 전에는 ‘승인대기’로 남습니다.
-       상태를 따로 적지 않던 예전 로그인 기록은 승인된 것으로 봅니다. */
+       2026-12-22 수정: 상태가 비어 있는 세션을 ‘승인’으로 읽어 상세가 열리던 것을 바로잡음
+       (관리자가 아닌데 상태가 없으면 승인대기로 본다). */
     memberStatus: function () {
       var a = this.auth();
       if (!a) return "";
-      return a.status || "승인";
+      if (a.status) return a.status;
+      return (a.admin || S.admin) ? "승인" : "승인대기";
     },
     /* 전체 관리자는 승인 상태를 기다리지 않습니다 (회원 기록의 승인 여부와 무관하게 열림). */
     isApproved: function () { return this.memberStatus() === "승인" || !!S.admin || !!(this.auth() || {}).admin; },

@@ -163,6 +163,16 @@
     if (v === "데이트 중" || v === "대화 중") return "s2";
     return "s1";
   }
+  /* 2026-12-22 목사님 지시: 목록은 누구나, 상세는 회원 로그인·승인 뒤에만.
+     로그인하지 않은 상태에서 상세보기를 누르면 상세 대신 회원가입 화면으로 보냅니다. */
+  function famDetailHref(no) {
+    var url = "item.html?b=family&no=" + encodeURIComponent(no);
+    var ok = false;
+    try { ok = !!(S && S.isApproved && S.isApproved()); } catch (e) { ok = false; }
+    if (!ok && S && S.auth && S.auth()) ok = false;
+    return ok ? url : "join.html?next=" + encodeURIComponent(url);
+  }
+
   function famRowHtml(p) {
     var tg = p.target === "선교사" ? "tg2" : "tg";
     var w = p.sex === "여" ? " w" : "";
@@ -182,7 +192,7 @@
       '<div><span class="fl-tag ' + tg + '">' + U.esc(p.target || "배우자") + '</span></div>' +
       '<div><span class="fl-tag ' + famStClass(p.state) + '">' + U.esc(p.state || "") + '</span></div>' +
       '<div class="fl-tel">010-○○○○</div>' +
-      '<a class="fl-more" href="item.html?b=family&no=' + encodeURIComponent(p.no) + '">상세보기</a>' +
+      '<a class="fl-more" href="' + famDetailHref(p.no) + '">상세보기</a>' +
       '</div>';
   }
   function renderFamily() {
