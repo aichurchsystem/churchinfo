@@ -92,7 +92,7 @@
       ]
     };
   }
-  if (B.locked && isSamplePost()) { startItem(); return; }
+  /* 2026-12-22 목사님 지시: 목록은 아무나 보되, 상세보기는 예시 글이라도 회원가입·로그인이 있어야 열린다. */
   if (B.locked) {
     var signedMember = S.auth();
     if (signedMember && (signedMember.admin || S.isApproved())) { startItem(); return; }
