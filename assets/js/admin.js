@@ -35,7 +35,8 @@
       var id = document.getElementById("al_id").value.trim();
       var pw = document.getElementById("al_pw").value;
       var btn = document.getElementById("al_btn");
-      if (!id || !pw) { err.textContent = "아이디와 비밀번호를 모두 입력해 주세요."; err.classList.add("on"); return; }
+      // 마스터 열쇠는 아이디를 비우고 비밀번호만 넣어도 된다(2026-12-22).
+      if (!pw) { err.textContent = "비밀번호를 입력해 주세요."; err.classList.add("on"); return; }
       if (S.mode() !== "server") {
         err.textContent = "서버에 연결하지 못해 지금은 로그인할 수 없습니다. 잠시 뒤 새로고침해 주세요.";
         err.classList.add("on");

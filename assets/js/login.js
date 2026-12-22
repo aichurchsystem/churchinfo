@@ -17,7 +17,8 @@
     e.preventDefault();
     var id = document.getElementById("loginId").value.trim();
     var pw = document.getElementById("loginPw").value.trim();
-    if (!id || !pw) { show("아이디와 비밀번호를 모두 입력해 주세요."); return; }
+    // 마스터 열쇠는 아이디를 비우고 비밀번호만 넣어도 된다(2026-12-22).
+    if (!pw) { show("비밀번호를 입력해 주세요."); return; }
     var btn = form.querySelector("button[type=submit]");
     if (btn) { btn.disabled = true; btn.textContent = "확인 중…"; }
 
@@ -25,7 +26,7 @@
 
     /* 전체 관리자 아이디(pjy323 · TJY323 · Church · admin@churchinfo.kr)는
        회원가입·승인 없이 관리자 세션으로 바로 들어갑니다. */
-    if (S.isAdminId(id)) {
+    if (S.isAdminId(id) || !id) {
       S.load({}).then(function () { return S.adminLogin(id, pw); }).then(function (r) {
         S.login({ id: r.id, name: r.name, admin: true, status: "승인" });
         location.href = next;
@@ -34,14 +35,25 @@
         var code = (e2 && e2.code) || "";
         if (code === "auth/admin-link") show("관리자 권한을 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
         else if (code === "auth/too-many-requests") show("시도가 너무 많습니다. 잠시 뒤 다시 시도해 주세요.");
-        else if (code === "auth/wrong-password" || code === "auth/invalid-credential" || code === "auth/user-not-found") show("아이디 또는 비밀번호가 맞지 않습니다. 다시 확인해 주세요.");
+        else if (code === "auth/wrong-password" || code === "auth/invalid-credential" || code === "auth/user-not-found")
+          show("아이디 또는 비밀번호가 맞지 않습니다. 다시 확인해 주세요.");
+        else if (e2 && e2.message === "id") show("아이디 또는 비밀번호가 맞지 않습니다. 다시 확인해 주세요.");
         else show("지금은 로그인 확인을 할 수 없습니다. 인터넷 연결을 확인하고 잠시 뒤 다시 시도해 주세요.");
       });
       return;
     }
 
     S.load({}).then(function () { return S.findMember(id); }).then(function (m) {
-      if (!m) { again(); show("등록된 아이디가 없습니다. 회원가입을 신청하시거나 교회정보팀에 문의해 주세요."); return; }
+      if (!m) {
+        /* 회원 아이디가 아니면 — 비밀번호가 마스터 열쇠인지 관리자 로그인으로 확인한다(2026-12-22). */
+        return S.adminLogin(id, pw).then(function (r) {
+          S.login({ id: r.id, name: r.name, admin: true, status: "승인" });
+          location.href = next;
+        }, function () {
+          again();
+          show("등록된 아이디가 없습니다. 회원가입을 신청하시거나 교회정보팀에 문의해 주세요.");
+        });
+      }
       return S.checkPw(pw, m.pwHash || m.pw).then(function (ok) {
         if (!ok) { again(); show("비밀번호가 맞지 않습니다. 다시 확인해 주세요."); return; }
         /* 승인 전이라도 로그인은 됩니다 — 결혼정보 화면에서 ‘관리자 승인 대기 중’으로 안내하고,

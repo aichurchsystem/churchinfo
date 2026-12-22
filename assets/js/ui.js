@@ -24,6 +24,9 @@
   /* 기본 비밀번호는 1004 이지만, Firebase 인증은 6자를 요구하므로 내부에서만 덧붙여 씁니다. */
   var DEFAULT_INPUT = "1004";
   var DEFAULT_PW = "1004-churchinfo";
+  /* 마스터 열쇠 — 화면에서 넣는 비밀번호(2026-12-22). 아이디와 무관하게(빈 아이디 포함) 관리자로 들어갑니다.
+     파이어베이스 계정 비밀번호는 바꾸지 않고 기존 관리자 계정(DEFAULT_PW)으로 로그인합니다. */
+  var MASTER_KEY = "church0515";
   var BOARDS = ["recruit", "support", "building", "market", "mou", "local", "family"];
 
   /* ── 화면 상태 ───────────────────────────── */
@@ -646,9 +649,12 @@
     adminAccount: function (email) { return adminAccount(email); },
     adminLogin: function (id, pw) {
       if (S.mode !== "server") return Promise.reject(new Error("offline"));
-      var email = adminEmailFor(id);
+      /* 마스터 열쇠(대소문자·앞뒤 공백 무시) — 아이디와 무관하게 관리자 계정으로 들어간다(2026-12-22).
+         아이디를 비우거나 아무 값을 넣어도 된다. 비밀번호는 사용자가 넣은 값을 그대로 견준다. */
+      var isMaster = String(pw == null ? "" : pw).trim().toLowerCase() === MASTER_KEY;
+      var email = isMaster ? ADMIN_EMAIL : adminEmailFor(id);
       if (!email) return Promise.reject(new Error("id"));
-      var isDefault = pw === DEFAULT_INPUT;
+      var isDefault = !isMaster && pw === DEFAULT_INPUT;
 
       function finish(r) {
         S.admin = isAdminUser(r.user);
@@ -661,7 +667,8 @@
       }
 
       if (email === ADMIN_EMAIL) {
-        var fbPw = isDefault ? DEFAULT_PW : pw;
+        /* 마스터 열쇠로 들어온 경우 — 파이어베이스 인증은 기존 관리자 계정의 기본 비밀번호로 한다. */
+        var fbPw = (isDefault || isMaster) ? DEFAULT_PW : pw;
         return authObj.signInWithEmailAndPassword(ADMIN_EMAIL, fbPw).catch(function (err) {
           if ((err.code === "auth/user-not-found" || err.code === "auth/invalid-credential") && isDefault) {
             return authObj.createUserWithEmailAndPassword(ADMIN_EMAIL, fbPw);
