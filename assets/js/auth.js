@@ -96,23 +96,49 @@
   }
 
   /* ── 회원가입 + 로그인 탭 ── */
+  /* 2026-12-26 목사님 지시: 회원가입 창을 모든 화면 위쪽 ‘회원가입’으로 열 수 있게 하고,
+     「이용약관」과 「개인정보 수집·이용 및 보관 동의」에 체크해야만 가입되게 합니다. */
+  var roleOpts = ["", "담임목사", "목사", "강도사·전도사", "장로", "집사·성도", "기타"];
+  var roleHtml = '<div class="frow"><label for="j_role">직분</label><div class="ctl"><select id="j_role" name="role">';
+  roleOpts.forEach(function (o) {
+    roleHtml += '<option value="' + U.esc(o) + '">' + (o ? U.esc(o) : "선택해 주세요") + "</option>";
+  });
+  roleHtml += "</select></div></div>";
+
   var joinHtml =
     '<section class="authpane" id="paneJoin" role="tabpanel" aria-labelledby="tabJoin" data-pane="join">' +
       '<p class="lead">결혼정보 목록은 누구나 보실 수 있습니다.<br>' +
-        "가입하시면 바로 로그인되며, 상세 열람은 담당자 승인 후에 열립니다.</p>" +
+        "가입하시면 바로 로그인되며, 상세 열람과 등록은 담당자 승인 후에 열립니다.</p>" +
       '<form id="joinForm" novalidate>' +
         field("j_name", "성명", { req: 1, autocomplete: "name" }) +
-        field("j_church", "교회명", { req: 1 }) +
-        field("j_presby", "소속 노회") +
-        field("j_tel", "연락처", { req: 1, type: "tel", placeholder: "010-0000-0000" }) +
-        field("j_id", "아이디", { req: 1, hint: "영문·숫자 4자 이상" }) +
+        field("j_church", "교회·단체명", { req: 1, placeholder: "예) ○○교회" }) +
+        field("j_presby", "소속 노회", { placeholder: "예) ○○노회", hint: "목록에 없는 노회도 직접 입력해 주세요." }) +
+        roleHtml +
+        field("j_email", "이메일", { type: "email", autocomplete: "email", placeholder: "name@church.kr", hint: "연락용(선택) · 로그인 아이디는 아래 ‘아이디’입니다." }) +
+        field("j_tel", "휴대전화", { req: 1, type: "tel", placeholder: "010-0000-0000", hint: "관리자만 확인하며 공개되지 않습니다." }) +
+        field("j_id", "아이디", { req: 1, hint: "영문·숫자 4자 이상 · 로그인에 씁니다." }) +
         field("j_pw", "비밀번호", { req: 1, type: "password", autocomplete: "new-password", hint: "6자 이상" }) +
         field("j_pw2", "비밀번호 확인", { req: 1, type: "password", autocomplete: "new-password" }) +
-        '<div class="frow"><label>안내</label><div class="ctl">' +
-          '<label class="check"><input type="checkbox" id="j_agree"> 개인정보 수집·이용에 동의합니다. (성명·교회·연락처는 회원 확인 목적으로만 씁니다.)</label>' +
+        '<div class="frow"><label>약관 동의 <em>*</em></label><div class="ctl">' +
+          '<label class="check"><input type="checkbox" id="j_terms" name="terms" required> ' +
+            '<span><a href="policy.html#terms" target="_blank" rel="noopener">이용약관</a>에 동의합니다. <em class="req-mark">(필수)</em></span></label>' +
+          '<label class="check"><input type="checkbox" id="j_agree" name="privacy" required> ' +
+            '<span><a href="policy.html#privacy" target="_blank" rel="noopener">개인정보 수집·이용 및 보관</a>에 동의합니다. <em class="req-mark">(필수)</em></span></label>' +
+          '<div class="agreebox">' +
+            '<b>개인정보 수집·이용 및 보관 안내</b>' +
+            '<ul>' +
+              '<li><span>수집 항목</span> 성명, 교회·단체명, 소속 노회, 직분, 이메일, 휴대전화, 아이디, 비밀번호(변환값만 저장)</li>' +
+              '<li><span>이용 목적</span> 회원 확인, 결혼정보 게시판 승인 회원 관리, 문의 응대</li>' +
+              '<li><span>보관 기간</span> 회원 탈퇴(삭제) 시까지 · 가입 반려 또는 회원 삭제 시 즉시 파기</li>' +
+              '<li><span>열람 범위</span> 교회·연락처는 관리자만 확인하며, 목록·외부에 공개하지 않습니다.</li>' +
+            '</ul>' +
+            '<a href="policy.html#privacy" target="_blank" rel="noopener">개인정보처리방침 전문 보기</a>' +
+          '</div>' +
+          '<p class="agree-err" id="agreeErr" role="alert"><b>약관 동의가 필요합니다.</b> ‘이용약관’과 ‘개인정보 수집·이용 및 보관’ 두 항목을 모두 체크하셔야 가입하실 수 있습니다.</p>' +
         "</div></div>" +
         '<div class="fsubmit"><a class="btn btn-line" href="index.html">취소</a><span class="sp"></span>' +
-          '<button class="btn btn-navy" type="submit">가입 신청</button></div>' +
+          '<span class="hint" id="agreeHint">약관 동의에 체크하시면 가입 신청 버튼이 활성화됩니다.</span>' +
+          '<button class="btn btn-navy" type="submit" id="joinSubmit" disabled>가입 신청</button></div>' +
       "</form>" +
       '<div id="joinDone" hidden>' +
         '<div class="donebox">' +

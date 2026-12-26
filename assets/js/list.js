@@ -48,8 +48,9 @@
       h += '<span class="sp"></span><a class="btn btn-navy" href="admin.html#mou">기업 정보 관리</a>';
     } else {
       var cls = B.key === "local" ? "btn-navy" : (B.group === "family" ? "btn-navy" : "btn-yellow");
-      /* 결혼정보 ‘등록’은 비회원을 포함해 누구나 누를 수 있습니다(등록한 글은 관리자 확인 후 게시). */
-      h += '<span class="sp"></span><a class="btn ' + cls + '" href="write.html?b=' + B.key + '">' + B.writeLabel + "</a>";
+      /* 2026-12-26 지시: 결혼정보 ‘등록’은 관리자가 승인한 회원만 — 승인 전에는 회원가입으로 보냅니다. */
+      var wHref = B.key === "family" ? famWriteHref() : "write.html?b=" + B.key;
+      h += '<span class="sp"></span><a class="btn ' + cls + '" href="' + wHref + '">' + B.writeLabel + "</a>";
     }
     h += "</div>";
     return h;
@@ -58,7 +59,7 @@
   function headBlock() {
     noticeText = hasExample() ? noticeTextAll : "";
     if (B.key === "family") {
-      var famNote = "목록은 누구나 보실 수 있습니다. 글 제목을 누르면 상세로 이어지며, 상세 열람은 회원가입·로그인 후 관리자 승인을 받으신 회원에게 열립니다. 등록은 누구나 하실 수 있고, 등록한 글은 관리자 확인 후 게시됩니다.";
+      var famNote = "목록은 누구나 보실 수 있습니다. 글 제목을 누르면 상세로 이어지며, 상세 열람과 등록은 회원가입·로그인 후 관리자 승인을 받으신 회원에게 열립니다. 등록한 글은 관리자 확인 후 게시됩니다.";
       return '<div class="listhead fam"><div><h2><span class="bar"></span>결혼정보 게시판</h2></div>' +
         '<p class="notice-line"><i class="ii">i</i>' + famNote + "</p></div>" + toolbar();
     }
@@ -172,6 +173,13 @@
     if (!ok && S && S.auth && S.auth()) ok = false;
     return ok ? url : "join.html?next=" + encodeURIComponent(url);
   }
+  /* 2026-12-26: 결혼정보 등록도 승인 회원만 — 목록의 ‘등록’ 단추가 승인 전에는 회원가입으로 가게 합니다. */
+  function famWriteHref() {
+    var url = "write.html?b=family";
+    var ok = false;
+    try { ok = !!(S && S.isApproved && S.isApproved()); } catch (e) { ok = false; }
+    return ok ? url : "join.html?next=" + encodeURIComponent(url);
+  }
 
   function famRowHtml(p) {
     var tg = p.target === "선교사" ? "tg2" : "tg";
@@ -207,7 +215,7 @@
     if (!slice.length) h += '<p class="fl-note">아직 등록된 글이 없습니다.</p>';
     else slice.forEach(function (p) { h += famRowHtml(p); });
     h += '</div>';
-    h += '<p class="fl-note">사진·성별·이름(성)·지역·혼인·대상·상태만 공개되며, 연락처와 상세 내용은 승인된 회원만 볼 수 있습니다.</p>';
+    h += '<p class="fl-note">사진·성별·이름(성)·지역·혼인·대상·상태만 공개되며, 연락처와 상세 내용은 승인된 회원만 볼 수 있습니다. 등록도 승인된 회원만 하실 수 있습니다.</p>';
     h += '<div class="listfoot"><span class="cnt">전체 <b>' + all.length + '</b>건</span>';
     if (pages > 1) {
       h += '<div class="pager">';

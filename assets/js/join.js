@@ -1,4 +1,6 @@
-/* 회원가입 신청 — 가입이 끝나면 바로 로그인 상태가 되고, 관리자 승인을 기다립니다. */
+/* 회원가입 신청 — 가입이 끝나면 바로 로그인 상태가 되고, 관리자 승인을 기다립니다.
+   2026-12-26 목사님 지시: 「이용약관」과 「개인정보 수집·이용 및 보관」에 동의하지 않으면
+   가입 버튼이 잠기고 제출도 막습니다. 동의한 시각·약관 버전을 회원 문서에 함께 저장합니다. */
 (function () {
   "use strict";
   var U = window.CIUI, S = U.Store;
@@ -6,16 +8,69 @@
   if (!form) return;
   var done = document.getElementById("joinDone");
 
+  /* 동의 기록 — 내용이 바뀌면 이 버전을 올립니다. */
+  var PRIVACY_VERSION = "2026-12-26";
+  var TERMS_VERSION = "2026-12-26";
+
+  var termsEl = document.getElementById("j_terms");
+  var agreeEl = document.getElementById("j_agree");
+  var submitBtn = document.getElementById("joinSubmit") || form.querySelector("button[type=submit]");
+  var errBox = document.getElementById("agreeErr");
+  var hintBox = document.getElementById("agreeHint");
+
+  function consentOk() { return !!(termsEl && termsEl.checked && agreeEl && agreeEl.checked); }
+
+  /* 필수 동의 미체크 → 버튼 잠금 + 사유 문구 표시. 둘 다 체크해야 열립니다. */
+  function syncConsent() {
+    var ok = consentOk();
+    if (submitBtn && !submitBtn.getAttribute("data-busy")) submitBtn.disabled = !ok;
+    if (errBox) errBox.classList.toggle("on", !ok && touched);
+    if (hintBox) hintBox.hidden = ok;
+    [termsEl, agreeEl].forEach(function (el) { if (el) el.setCustomValidity(""); });
+  }
+
+  var touched = false;
+  function onConsentChange() {
+    touched = true;
+    syncConsent();
+  }
+  if (termsEl) termsEl.addEventListener("change", onConsentChange);
+  if (agreeEl) agreeEl.addEventListener("change", onConsentChange);
+  syncConsent();
+
   function nextUrl() {
     var next = U.qs("next") || "family.html";
     if (next.indexOf("family.html") < 0 && next.indexOf("item.html") < 0 && next.indexOf("write.html") < 0) next = "family.html";
     return next;
   }
 
+  function busy(on) {
+    if (!submitBtn) return;
+    if (on) submitBtn.setAttribute("data-busy", "1"); else submitBtn.removeAttribute("data-busy");
+    submitBtn.disabled = on ? true : !consentOk();
+    submitBtn.textContent = on ? "신청 중…" : "가입 신청";
+  }
+
   form.addEventListener("submit", function (e) {
     e.preventDefault();
+
+    /* ① 동의(폼 validation) — 둘 중 하나라도 비어 있으면 제출하지 않고 사유를 띄웁니다. */
+    if (!consentOk()) {
+      touched = true;
+      if (errBox) errBox.classList.add("on");
+      var miss = (termsEl && !termsEl.checked) ? termsEl : agreeEl;
+      if (miss) {
+        miss.setCustomValidity("필수 동의 항목입니다. 체크해 주세요.");
+        if (miss.reportValidity) miss.reportValidity();
+        miss.focus();
+      }
+      syncConsent();
+      return;
+    }
+
+    /* ② 나머지 필수 입력 */
     var need = [
-      ["j_name", "성명"], ["j_church", "교회명"], ["j_tel", "연락처"],
+      ["j_name", "성명"], ["j_church", "교회·단체명"], ["j_tel", "휴대전화"],
       ["j_id", "아이디"], ["j_pw", "비밀번호"], ["j_pw2", "비밀번호 확인"]
     ];
     for (var i = 0; i < need.length; i++) {
@@ -27,10 +82,13 @@
     if (!/^[A-Za-z0-9_]{4,}$/.test(id)) { alert("아이디는 영문·숫자 4자 이상으로 정해 주세요."); document.getElementById("j_id").focus(); return; }
     if (pw.length < 6) { alert("비밀번호는 6자 이상으로 정해 주세요."); document.getElementById("j_pw").focus(); return; }
     if (pw !== document.getElementById("j_pw2").value.trim()) { alert("비밀번호가 서로 다릅니다."); document.getElementById("j_pw2").focus(); return; }
-    if (!document.getElementById("j_agree").checked) { alert("개인정보 수집·이용에 동의해 주세요."); return; }
+    var emailEl = document.getElementById("j_email");
+    var email = emailEl ? emailEl.value.trim() : "";
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { alert("이메일 형식을 확인해 주세요."); emailEl.focus(); return; }
 
-    var btn = form.querySelector("button[type=submit]");
-    if (btn) { btn.disabled = true; btn.textContent = "신청 중…"; }
+    busy(true);
+
+    var nowIso = new Date().toISOString();
 
     S.load({}).then(function () {
       return S.addMember({
@@ -38,12 +96,31 @@
         name: document.getElementById("j_name").value.trim(),
         church: document.getElementById("j_church").value.trim(),
         presby: document.getElementById("j_presby").value.trim(),
+        role: document.getElementById("j_role") ? document.getElementById("j_role").value.trim() : "",
+        email: email,
         tel: document.getElementById("j_tel").value.trim(),
-        pw: pw
+        pw: pw,
+        /* 동의 기록 — 체크된 상태에서만 여기까지 옵니다. */
+        termsAgree: true,
+        termsAgreeAt: nowIso,
+        termsVersion: TERMS_VERSION,
+        privacyAgree: true,
+        privacyAgreeAt: nowIso,
+        privacyVersion: PRIVACY_VERSION
       });
     }).then(function (r) {
-      if (btn) { btn.disabled = false; btn.textContent = "가입 신청"; }
-      if (r === "dup") { alert("이미 신청된 아이디입니다. 다른 아이디를 입력해 주세요."); document.getElementById("j_id").focus(); return; }
+      if (r === "dup") {
+        busy(false);
+        alert("이미 신청된 아이디입니다. 다른 아이디를 입력해 주세요.");
+        document.getElementById("j_id").focus();
+        return;
+      }
+      if (r === "no-consent") {
+        busy(false);
+        if (errBox) errBox.classList.add("on");
+        alert("이용약관과 개인정보 수집·이용 및 보관에 동의해 주셔야 가입하실 수 있습니다.");
+        return;
+      }
       var name = document.getElementById("j_name").value.trim();
       /* 가입 성공 즉시 로그인 — 승인 전에는 ‘승인대기’ 상태로 남습니다. */
       S.login({ id: id, name: name, status: "승인대기" });
@@ -67,7 +144,7 @@
         });
       }
     }).catch(function () {
-      if (btn) { btn.disabled = false; btn.textContent = "가입 신청"; }
+      busy(false);
       alert("신청을 접수하지 못했습니다. 인터넷 연결을 확인하고 잠시 뒤 다시 시도해 주세요.");
     });
   });

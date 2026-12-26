@@ -563,6 +563,37 @@ input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
 .frow .thumb img{max-height:180px;border:1px solid var(--line);border-radius:5px}
 .frow .thumb img:not([src]){display:none}
 
+/* 회원가입 약관 동의·개인정보 수집·이용 및 보관 동의 (2026-12-26) */
+.frow .check + .check{margin-top:6px}
+.frow .check a{color:#1F5FA8;text-decoration:underline;text-underline-offset:2px;font-weight:600}
+.frow .check .req-mark{font-style:normal;font-size:13px;color:#8A99AD;font-weight:600;margin-left:2px}
+.agreebox{margin-top:8px;border:1px solid var(--line);background:#F7FAFD;border-radius:5px;padding:10px 12px;font-size:13.5px;line-height:1.7;color:#4A5F7A}
+.agreebox b{display:block;font-size:14px;color:#22354F;margin-bottom:4px}
+.agreebox ul{list-style:none;margin:0 0 6px;padding:0}
+.agreebox li{display:flex;gap:8px;align-items:flex-start}
+.agreebox li span{flex:0 0 68px;font-weight:700;color:#22354F}
+.agreebox a{color:#1F5FA8;text-decoration:underline;text-underline-offset:2px;font-weight:600}
+.agree-err{display:none;margin:8px 0 0;font-size:14px;line-height:1.65;color:#A33224;background:#FDF0EE;border:1px solid #F6D5CF;border-radius:4px;padding:8px 10px}
+.agree-err.on{display:block}
+.agree-err b{display:block;color:#C0392B}
+.btn:disabled,.btn[disabled]{opacity:.42;cursor:not-allowed;box-shadow:none}
+.fsubmit .hint{text-align:right}
+@media (max-width:760px){
+  .agreebox{font-size:13px;padding:9px 10px}
+  .agreebox li span{flex:0 0 60px}
+  .fsubmit{flex-wrap:wrap}
+  .fsubmit .btn{white-space:nowrap;flex:0 0 auto}
+  .fsubmit .hint{text-align:left;flex:1 1 100%;order:2}
+}
+
+/* 이용약관·개인정보처리방침 (policy.html) */
+.pol{font-size:16px;line-height:1.9;color:#3A4C66}
+.pol h2{font-size:19px;font-weight:800;color:#14243F;letter-spacing:-0.04em;margin:22px 0 8px;padding-top:14px;border-top:1px solid var(--line-2)}
+.pol h2:first-child{border-top:0;padding-top:0;margin-top:0}
+.pol h3{font-size:16px;font-weight:700;color:#22354F;margin:14px 0 4px}
+.pol p{margin:0 0 6px}
+.pol .pol-note{margin-top:18px;font-size:14px;color:#70829A}
+
 /* 가입 완료 */
 .donebox{text-align:center;padding:10px 4px 4px}
 .donebox .ic{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#E4F3EA;color:#1F6A4C;font-size:24px;font-weight:800;margin:0 auto 12px}

@@ -181,16 +181,23 @@
   function membersPanel() {
     var arr = S.members();
     var h = '<div class="apanels one"><div class="apanel">';
-    h += "<h4>회원 승인</h4><p>결혼정보 게시판은 승인된 회원에게만 열립니다. 승인하면 그 아이디로 로그인할 수 있습니다.</p>";
-    h += '<div class="tscroll"><table class="atbl"><thead><tr><th style="width:92px">신청일</th><th style="width:96px">성명</th>' +
-      "<th>교회·노회</th><th style=\"width:120px\">연락처</th><th style=\"width:96px\">상태</th><th style=\"width:160px\">처리</th></tr></thead><tbody>";
-    if (!arr.length) h += '<tr><td colspan="6" class="empty-td">신청한 회원이 없습니다.</td></tr>';
+    h += "<h4>회원 승인</h4><p>결혼정보 게시판은 승인된 회원에게만 열립니다(상세 열람·등록). 승인하면 그 아이디로 로그인할 수 있고, 승인을 취소하면 바로 다시 막힙니다.</p>";
+    h += '<div class="tscroll"><table class="atbl"><thead><tr><th style="width:92px">신청일</th><th style="width:90px">성명</th>' +
+      "<th>교회·노회 · 직분</th><th style=\"width:120px\">연락처</th><th style=\"width:148px\">개인정보 보관 동의</th><th style=\"width:92px\">상태</th><th style=\"width:160px\">처리</th></tr></thead><tbody>";
+    if (!arr.length) h += '<tr><td colspan="7" class="empty-td">신청한 회원이 없습니다.</td></tr>';
     arr.forEach(function (m) {
       var cls = m.status === "승인" ? "navy" : m.status === "승인대기" ? "gold" : "gray";
       var isAdm = m.role === "전체 관리자" || m.admin === true;
+      var job = (m.role && !isAdm) ? " · " + U.esc(m.role) : "";
+      var school = isAdm ? U.esc(m.email || "관리자 계정") : U.esc(m.church || "—") + (m.presby ? " · " + U.esc(m.presby) : "") + job +
+        (m.email && !isAdm ? '<br><span class="anote">' + U.esc(m.email) + "</span>" : "");
+      var consent = isAdm ? '<span class="anote">관리자 계정</span>'
+        : (m.privacyAgree === true ? U.badge("동의", "navy") + '<br><span class="anote">' + U.esc(String(m.privacyAgreeAt || "").slice(0, 10) || "—") +
+            (m.privacyVersion ? " · v" + U.esc(m.privacyVersion) : "") + "</span>"
+          : U.badge("미기록", "soft") + '<br><span class="anote">동의 기록 없음</span>');
       h += "<tr><td>" + U.esc(m.appliedAt || "—") + "</td><td>" + U.esc(m.name) + "</td>" +
-        "<td>" + (isAdm ? U.esc(m.email || "관리자 계정") : U.esc(m.church || "—") + (m.presby ? " · " + U.esc(m.presby) : "")) + "</td>" +
-        "<td>" + U.esc(m.tel || "—") + "</td><td>" + U.badge(m.status, cls) + (isAdm ? ' <span class="bdg gold">' + U.esc(m.role || "전체 관리자") + "</span>" : "") + "</td>" +
+        "<td>" + school + "</td>" +
+        "<td>" + U.esc(m.tel || "—") + "</td><td>" + consent + "</td><td>" + U.badge(m.status, cls) + (isAdm ? ' <span class="bdg gold">' + U.esc(m.role || "전체 관리자") + "</span>" : "") + "</td>" +
         '<td><div class="acts">' +
         (isAdm ? '<span class="anote">관리자 계정</span>' :
           ((m.status !== "승인" ? '<button class="mini ok" data-mok="' + m.id + '">승인</button>' : '<button class="mini" data-mhold="' + m.id + '">승인 취소</button>') +
@@ -199,7 +206,7 @@
         "</div></td></tr>";
     });
     h += "</tbody></table></div>";
-    h += '<div class="anote">회원의 교회·연락처는 관리자만 볼 수 있고, 목록은 공개되지 않습니다. 비밀번호는 원문이 아니라 변환값만 저장됩니다. ‘전체 관리자’ 계정은 승인 상태로 등록된 관리자 계정이며 승인 취소·반려·삭제할 수 없습니다.</div>';
+    h += '<div class="anote">회원의 교회·연락처는 관리자만 볼 수 있고, 목록은 공개되지 않습니다. 비밀번호는 원문이 아니라 변환값만 저장됩니다. 「개인정보 보관 동의」는 가입 시 동의한 시각과 방침 버전입니다(2026-12-26 이전 가입자는 기록이 없어 ‘미기록’으로 보입니다). ‘전체 관리자’ 계정은 승인 상태로 등록된 관리자 계정이며 승인 취소·반려·삭제할 수 없습니다.</div>';
     h += "</div></div>";
     return h;
   }

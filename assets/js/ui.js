@@ -327,6 +327,8 @@
           m.church = p.church || m.church || "";
           m.presby = p.presby || m.presby || "";
           m.tel = p.tel || m.tel || "";
+          m.role = p.role || m.role || "";
+          m.email = p.email || m.email || "";
           return m;
         }).sort(function (a, c) { return String(c.appliedAt || "").localeCompare(String(a.appliedAt || "")); });
         emit();
@@ -471,6 +473,16 @@
       });
     },
     addMember: function (m) {
+      /* 2026-12-26: 「이용약관」과 「개인정보 수집·이용 및 보관」 동의 없이는 가입 문서를 만들지 않습니다. */
+      if (m.privacyAgree !== true || m.termsAgree !== true) return Promise.resolve("no-consent");
+      var consent = {
+        privacyAgree: true,
+        privacyAgreeAt: m.privacyAgreeAt || new Date().toISOString(),
+        privacyVersion: m.privacyVersion || "",
+        termsAgree: true,
+        termsAgreeAt: m.termsAgreeAt || new Date().toISOString(),
+        termsVersion: m.termsVersion || ""
+      };
       if (S.mode === "local") {
         var arr = LOCAL.members();
         if (arr.some(function (x) { return x.id === m.id; })) return Promise.resolve("dup");
@@ -478,6 +490,7 @@
         delete m.pw;
         m.status = "승인대기";
         m.appliedAt = today();
+        Object.assign(m, consent);
         arr.push(m);
         LOCAL.saveMembers(arr);
         return Promise.resolve("ok");
@@ -485,10 +498,11 @@
       return hashPw(m.pw).then(function (pwHash) {
         return sv().collection("members").doc(String(m.id)).get().then(function (snap) {
           if (snap.exists) return "dup";
-          var profile = { id: m.id, name: m.name, church: m.church, presby: m.presby, tel: m.tel, appliedAt: today() };
-          return sv().collection("members").doc(String(m.id)).set({
+          var profile = { id: m.id, name: m.name, church: m.church, presby: m.presby, tel: m.tel,
+            role: m.role || "", email: m.email || "", appliedAt: today() };
+          return sv().collection("members").doc(String(m.id)).set(Object.assign({
             id: m.id, name: m.name, status: "승인대기", appliedAt: today(), pwHash: pwHash
-          }).then(function () {
+          }, consent)).then(function () {
             return sv().collection("memberProfiles").doc(String(m.id)).set(profile);
           }).then(function () { return "ok"; });
         });

@@ -93,14 +93,27 @@
     };
   }
   /* 2026-12-22 목사님 지시: 목록은 아무나 보되, 상세보기는 예시 글이라도 회원가입·로그인이 있어야 열린다. */
+  /* 2026-12-26: 세션에 적힌 ‘승인’이 오래된 값(관리자가 승인을 취소한 뒤)일 수 있으므로
+     서버의 회원 문서를 다시 읽어 본 뒤에만 엽니다. 승인 전·미승인이면 승인 대기 안내로 막습니다. */
+  function verifyAndOpen() {
+    host.innerHTML = '<div class="sheet"><p class="notice-line" style="margin:0;padding:18px"><i class="ii">i</i>회원 승인 상태를 확인하는 중입니다…</p></div>';
+    S.load({}).then(function () { return S.refreshMember(); }).then(function (st) {
+      if (S.isAdmin() || st === "승인") startItem();
+      else waitForApproval();
+    }, function () {
+      if (S.isAdmin() || S.isApproved()) startItem();
+      else waitForApproval();
+    });
+  }
+
   if (B.locked) {
     var signedMember = S.auth();
-    if (signedMember && (signedMember.admin || S.isApproved())) { startItem(); return; }
-    if (signedMember) { waitForApproval(); return; }
+    if (signedMember && (signedMember.admin || S.isAdmin())) { startItem(); return; }
+    if (signedMember) { verifyAndOpen(); return; }
     /* 로그인 기록이 없어도 관리자 화면에서 로그인해 둔 관리자 세션일 수 있으므로 연결 상태를 먼저 확인합니다. */
     S.load({}).then(function () {
-      if (S.isAdmin() || S.isApproved()) { startItem(); return; }
-      if (S.auth()) waitForApproval(); else goJoin();
+      if (S.isAdmin()) { startItem(); return; }
+      if (S.auth()) verifyAndOpen(); else goJoin();
     }, function () { goJoin(); });
     return;
   }

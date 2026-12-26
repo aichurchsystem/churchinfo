@@ -8,10 +8,29 @@
   var host = document.getElementById("form");
   if (!B || !host) return;
 
-  /* 2026-12-18 확정: 결혼정보 ‘등록’은 비회원을 포함해 누구나 쓸 수 있습니다.
-     등록한 글은 관리자 확인 후에만 게시되고, 상세 열람은 승인받은 회원만 합니다. */
+  /* 2026-12-18 확정 → 2026-12-26 지시로 변경: 결혼정보 ‘등록’은 관리자가 승인한 회원만.
+     ▸ 비로그인 → join.html?next=write.html?b=family
+     ▸ 로그인했으나 승인 전·반려 → ‘관리자 승인 후 등록하실 수 있습니다’ 안내
+     ▸ 전체 관리자·마스터 열쇠로 들어온 관리자는 그대로 통과. 다른 게시판은 예전처럼 누구나. */
   var editing = !!no;
   var opened = false;
+  var familyGate = (B.key === "family" && !editing);
+
+  function goJoin() {
+    location.replace("join.html?next=" + encodeURIComponent("write.html?b=" + key));
+  }
+  function showWait(st) {
+    host.innerHTML = U.waitingHtml(st, "관리자 승인 후 등록하실 수 있습니다");
+    S.watchMember(function (st2) { if (st2 === "승인") { opened = false; startWrite(); } });
+  }
+  function gateApproved(cb) {
+    host.innerHTML = '<p class="notice-line" style="margin:0;padding:18px"><i class="ii">i</i>회원 승인 상태를 확인하는 중입니다…</p>';
+    S.load({}).then(function () { return S.refreshMember(); }).then(function (st) {
+      if (S.isAdmin() || st === "승인") cb(); else showWait(st);
+    }, function () {
+      if (S.isAdmin() || S.isApproved()) cb(); else showWait(S.memberStatus());
+    });
+  }
 
   function startWrite() {
     if (opened) return;
@@ -35,7 +54,18 @@
     });
   }
 
-  startWrite();
+  if (familyGate) {
+    var fa = S.auth();
+    if (fa && (fa.admin || S.isAdmin())) startWrite();
+    else if (fa) gateApproved(startWrite);
+    else S.load({}).then(function () {
+      if (S.isAdmin()) startWrite();
+      else if (S.auth()) gateApproved(startWrite);
+      else goJoin();
+    }, function () { goJoin(); });
+  } else {
+    startWrite();
+  }
 
   function start(post) {
     function listFile(b) {
@@ -59,7 +89,7 @@
     if (pl) pl.textContent = editing
       ? "작성한 내용을 고친 뒤 저장해 주세요. 고친 글은 다시 관리자 확인을 거쳐 게시됩니다."
       : (familyWrite
-        ? "아래 항목을 적어 등록해 주시면 관리자 확인 후 게시됩니다. 이름·연락처·사진 등 개인 정보는 목록에 보이지 않고, 승인된 회원만 상세에서 볼 수 있습니다."
+        ? "관리자 승인을 받은 회원만 등록하실 수 있습니다. 아래 항목을 적어 등록해 주시면 관리자 확인 후 게시됩니다. 이름·연락처·사진 등 개인 정보는 목록에 보이지 않고, 승인된 회원만 상세에서 볼 수 있습니다."
         : "한글 문서처럼 제목과 본문을 적고, 필요한 경우 파일을 첨부하는 단순한 형식입니다." + (S.settings().approvalOn ? " 등록한 글은 관리자 확인 후에 게시됩니다." : ""));
 
     function val(f) {
@@ -168,6 +198,11 @@
 
     host.querySelector("#writeForm").addEventListener("submit", function (e) {
       e.preventDefault();
+      /* 결혼정보 등록은 승인 회원만 — 화면을 거쳐 제출해도 다시 막습니다. */
+      if (familyGate && !S.isAdmin() && !S.isApproved()) {
+        alert("결혼정보 등록은 관리자 승인을 받은 회원만 하실 수 있습니다.");
+        return;
+      }
       var missing = [];
       var photoNeed = null;
       B.fields.forEach(function (f) {
@@ -257,21 +292,33 @@
           location.href = "item.html?b=" + key + "&no=" + no;
         }, fail);
       } else {
-        pwJob.then(function (h2) {
-          data.pwHash = h2;
-          return S.add(key, data);
-        }).then(function (added) {
-          /* 등록 직후 안내 — 등록한 글은 관리자 확인 후에만 게시됩니다. */
-          if (pt) pt.textContent = editing ? "게시글 수정" : (familyWrite ? "결혼정보 등록" : titleText);
-          if (pl) pl.textContent = "등록한 글은 관리자 확인 후에 게시됩니다.";
-          host.innerHTML = '<div class="donebox">' +
-            '<span class="ic">✓</span>' +
-            '<h2>등록되었습니다</h2>' +
-            '<p><b>관리자 확인 후 게시됩니다.</b><br>담당자가 확인해 게시하기 전까지는 목록에 보이지 않습니다.</p>' +
-            '<a class="btn btn-navy" href="' + listFile(B.key) + '">' + U.esc(B.name) + ' 목록으로</a>' +
-            '</div>';
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }, fail);
+        var gateJob = familyGate
+          ? S.load({}).then(function () { return S.refreshMember(); }).then(function (st) {
+              return (S.isAdmin() || st === "승인") ? true : false;
+            }, function () { return (S.isAdmin() || S.isApproved()) ? true : false; })
+          : Promise.resolve(true);
+        gateJob.then(function (allowed) {
+          if (!allowed) {
+            busy(false);
+            alert("결혼정보 등록은 관리자 승인을 받은 회원만 하실 수 있습니다.");
+            return null;
+          }
+          return pwJob.then(function (h2) {
+            data.pwHash = h2;
+            return S.add(key, data);
+          }).then(function (added) {
+            /* 등록 직후 안내 — 등록한 글은 관리자 확인 후에만 게시됩니다. */
+            if (pt) pt.textContent = editing ? "게시글 수정" : (familyWrite ? "결혼정보 등록" : titleText);
+            if (pl) pl.textContent = "등록한 글은 관리자 확인 후에 게시됩니다.";
+            host.innerHTML = '<div class="donebox">' +
+              '<span class="ic">✓</span>' +
+              '<h2>등록되었습니다</h2>' +
+              '<p><b>관리자 확인 후 게시됩니다.</b><br>담당자가 확인해 게시하기 전까지는 목록에 보이지 않습니다.</p>' +
+              '<a class="btn btn-navy" href="' + listFile(B.key) + '">' + U.esc(B.name) + ' 목록으로</a>' +
+              '</div>';
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+        }).catch(fail);
       }
     });
   }
