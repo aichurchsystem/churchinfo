@@ -184,12 +184,8 @@
     var H = function (k) { return U.famIsHidden(p.hk, k); };
     var tg = p.target === "선교사" ? "tg2" : "tg";
     var w = p.sex === "여" ? " w" : "";
-    var img = (p.photo && !H("photo"))
-      ? '<img src="' + U.esc(p.photo) + '" alt="' + U.esc(famMaskName(p.name)) + ' 등록 사진" loading="lazy">'
-      : "";
     return '<div class="fl-row">' +
       '<span class="fl-no">No. ' + U.esc(String(p.no)) + '</span>' +
-      '<div class="fl-photo">' + (img || (H("photo") ? '<span style="font-size:11px;color:#9AA3B0">비공개</span>' : "")) + '</div>' +
       '<div class="fl-sexcell">' + (H("gender") ? "" : '<span class="fl-sex' + w + '">' + U.esc(p.sex || "") + '</span>') + '</div>' +
       '<div class="fl-namebox"><span class="fl-name">' + U.esc(famMaskName(p.name, H("name"))) +
         ((p.birth && !H("birth")) ? ' <small>' + U.esc(p.birth) + '</small>' : '') + '</span>' +
@@ -209,13 +205,13 @@
     if (state.page > pages) state.page = pages;
     var slice = all.slice((state.page - 1) * PAGE, state.page * PAGE);
     var h = headBlock() + noticeStrip();
-    h += '<div class="fl-list"><div class="fl-head"><span>번호</span><span>사진</span><span>성별</span>' +
+    h += '<div class="fl-list"><div class="fl-head"><span>번호</span><span>성별</span>' +
       '<span>이름</span><span>지역</span><span>혼인</span><span>대상</span><span>상태</span>' +
       '<span>연락처</span><span></span></div>';
     if (!slice.length) h += '<p class="fl-note">아직 등록된 글이 없습니다.</p>';
     else slice.forEach(function (p) { h += famRowHtml(p); });
     h += '</div>';
-    h += '<p class="fl-note">사진·성별·이름(성)·지역·혼인·대상·상태만 공개되며, 연락처와 상세 내용은 1등급 회원만 볼 수 있습니다. 등록도 1등급 회원만 하실 수 있습니다.</p>';
+    h += '<p class="fl-note">성별·이름(성)·지역·혼인·대상·상태만 공개되며, 연락처와 상세 내용은 1등급 회원만 볼 수 있습니다. 등록도 1등급 회원만 하실 수 있습니다.</p>';
     h += '<div class="listfoot"><span class="cnt">전체 <b>' + all.length + '</b>건</span>';
     if (pages > 1) {
       h += '<div class="pager">';

@@ -156,12 +156,6 @@
     ];
     var h = '<div class="sheet detail fd-sheet">';
     h += '<div class="fd">';
-    if (!H("photo")) {
-      h += '<div class="fd-photo"><img src="' + U.esc(r.photo || "") + '" alt="' + U.esc(nm) + ' 사진">' +
-        (H("state") ? "" : '<div class="fd-badge">' + U.esc(r.state || "배우자 구함") + '</div>') + '</div>';
-    } else {
-      h += '<div class="fd-photo" style="display:flex;align-items:center;justify-content:center;background:#F1EDE3;color:#8A877C;font-size:15px">사진 비공개</div>';
-    }
     h += '<div class="fd-body">';
     h += '<h1 class="fd-title">' + U.esc(r.etc || "결혼정보 등록글") + '</h1>';
     if (meta.length) h += '<div class="fd-meta">' + meta.join("") + '</div>';
@@ -260,7 +254,7 @@
       h += "</tbody></table>";
     }
 
-    if (p.photoData && !FH("photo")) {
+    if (!isFam && p.photoData) {
       h += '<div class="photo"><img src="' + p.photoData + '" alt="' + U.esc(p.title) + ' 사진"><div class="capx">등록한 사진입니다.</div></div>';
     } else if (doc && doc.photo) {
       h += '<div class="photo"><img src="' + doc.photo.src + '" alt=""><div class="capx">' + U.esc(doc.photo.cap || "") + "</div></div>";

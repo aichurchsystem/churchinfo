@@ -1,0 +1,188 @@
+/* 결혼정보 — 회원가입·로그인 한 화면 (탭)
+   ▸ 「결혼정보」를 누르면 이 화면이 회원가입 탭부터 열립니다.
+   ▸ 위쪽 탭으로 로그인 화면을 바로 열 수 있습니다. (?tab=login)
+   ▸ 나머지 메뉴는 로그인 없이 누구나 볼 수 있습니다. */
+(function () {
+  "use strict";
+  var U = window.CIUI, S = U.Store;
+  var box = document.getElementById("authBox");
+  if (!box) return;
+
+  var TEL = "010-9971-5004";
+
+  function nextUrl() {
+    var next = U.qs("next") || "family.html";
+    if (next.indexOf("family.html") < 0 && next.indexOf("item.html") < 0 && next.indexOf("write.html") < 0) next = "family.html";
+    return next;
+  }
+
+  function field(id, label, opts) {
+    opts = opts || {};
+    var req = opts.req ? " <em>*</em>" : "";
+    var ctl = opts.textarea
+      ? '<textarea id="' + id + '"' + (opts.req ? " required" : "") + "></textarea>"
+      : '<input id="' + id + '" type="' + (opts.type || "text") + '"' +
+        (opts.placeholder ? ' placeholder="' + U.esc(opts.placeholder) + '"' : "") +
+        (opts.autocomplete ? ' autocomplete="' + opts.autocomplete + '"' : "") +
+        (opts.req ? " required" : "") + ">";
+    return '<div class="frow"><label for="' + id + '">' + label + req + '</label><div class="ctl">' + ctl +
+      (opts.hint ? '<span class="hint">' + opts.hint + "</span>" : "") + "</div></div>";
+  }
+
+  /* ── 전체 관리자로 로그인한 상태 — 회원가입·승인 안내 없이 바로 ── */
+  function showAdminSigned() {
+    box.innerHTML =
+      '<h1>관리자로 로그인되어 있습니다</h1>' +
+      '<p class="lead">회원가입·승인 절차 없이 모든 게시판과 관리자 화면을 바로 이용하실 수 있습니다.</p>' +
+      '<a class="btn btn-navy wide" href="admin.html">관리자 화면으로</a>' +
+      '<a class="btn btn-line wide" href="' + U.esc(nextUrl()) + '" style="margin-top:8px">결혼정보 게시판으로</a>' +
+      '<button class="btn btn-line wide" type="button" data-admin-logout="1" style="margin-top:8px">로그아웃</button>' +
+      '<a class="backlink" href="index.html">처음 화면으로</a>';
+  }
+
+  /* ── 이미 회원으로 로그인한 경우 (승인 전에는 ‘관리자 승인 대기 중’) ── */
+  var signed = S.auth();
+  if (signed && (signed.admin || S.isAdmin())) { showAdminSigned(); return; }
+  if (!signed) {
+    /* 관리자 화면에서 로그인해 둔 관리자 세션도 바로 안내합니다. */
+    S.load({}).then(function () { if (S.isAdmin()) showAdminSigned(); });
+  }
+  if (signed) {
+    var shown = "";
+    var drawSigned = function () {
+      var a = S.auth() || {};
+      var st = S.memberStatus();
+      shown = st;
+      var who = U.esc(a.name || a.id || "");
+      var logoutBtn = '<button class="btn btn-line wide" type="button" id="authLogout" style="margin-top:8px">로그아웃</button>';
+      if (st === "승인") {
+        box.innerHTML =
+          '<h1>이미 회원으로 로그인되어 있습니다</h1>' +
+          '<p class="lead">' + who + '님으로 로그인되어 있습니다.<br>' +
+            '결혼정보 게시판으로 바로 이동하실 수 있습니다.</p>' +
+          '<a class="btn btn-navy wide" href="' + U.esc(nextUrl()) + '">결혼정보 게시판으로</a>' + logoutBtn +
+          '<a class="backlink" href="index.html">처음 화면으로</a>';
+      } else if (st === "반려") {
+        box.innerHTML =
+          '<div class="apprbar no"><b>가입 신청이 반려되었습니다.</b> 교회정보팀(' + TEL + ')으로 문의해 주세요.</div>' +
+          '<h1>가입 신청이 반려되었습니다</h1>' +
+          '<p class="lead">' + who + '님의 가입 신청이 반려되었습니다.<br>궁금하신 점은 교회정보팀(' + TEL + ')으로 연락해 주세요.</p>' +
+          logoutBtn + '<a class="backlink" href="index.html">처음 화면으로</a>';
+      } else {
+        /* 가입 즉시 로그인은 되지만, 결혼정보는 관리자 승인 후에 열립니다. */
+        box.innerHTML =
+          '<div class="apprbar"><b>관리자 승인 대기 중</b> 가입이 접수되었습니다. 관리자 승인 후 상세를 열람하실 수 있습니다. 승인되면 이 화면이 저절로 바뀝니다.</div>' +
+          '<h1>가입이 접수되었습니다</h1>' +
+          '<p class="lead">' + who + '님, 가입과 동시에 로그인되었습니다.<br>' +
+            '결혼정보 목록은 누구나 보실 수 있으며, 상세 열람은 관리자 승인 후에 열립니다.<br>' +
+            '승인되면 다시 로그인하지 않으셔도 자동으로 열립니다.<br>문의: 교회정보팀(' + TEL + ')</p>' +
+          '<a class="btn btn-navy wide" href="' + U.esc(nextUrl()) + '">결혼정보 게시판으로</a>' + logoutBtn +
+          '<a class="backlink" href="index.html">처음 화면으로</a>';
+      }
+      var lo = document.getElementById("authLogout");
+      if (lo) lo.addEventListener("click", function () {
+        S.logout();
+        location.href = "join.html";
+      });
+    };
+    drawSigned();
+    /* 관리자가 승인하면 다시 로그인하지 않아도 화면이 바뀌도록 회원 문서를 지켜봅니다. */
+    var onChange = function () { if (S.memberStatus() !== shown) drawSigned(); };
+    S.load({}).then(function () { return S.refreshMember(); }).then(function () {
+      onChange();
+      S.watchMember(onChange);
+    }, function () { S.watchMember(onChange); });
+    return;
+  }
+
+  /* ── 회원가입 + 로그인 탭 ── */
+  var joinHtml =
+    '<section class="authpane" id="paneJoin" role="tabpanel" aria-labelledby="tabJoin" data-pane="join">' +
+      '<p class="lead">결혼정보 목록은 누구나 보실 수 있습니다.<br>' +
+        "가입하시면 바로 로그인되며, 상세 열람은 담당자 승인 후에 열립니다.</p>" +
+      '<form id="joinForm" novalidate>' +
+        field("j_name", "성명", { req: 1, autocomplete: "name" }) +
+        field("j_church", "교회명", { req: 1 }) +
+        field("j_presby", "소속 노회") +
+        field("j_tel", "연락처", { req: 1, type: "tel", placeholder: "010-0000-0000" }) +
+        field("j_id", "아이디", { req: 1, hint: "영문·숫자 4자 이상" }) +
+        field("j_pw", "비밀번호", { req: 1, type: "password", autocomplete: "new-password", hint: "6자 이상" }) +
+        field("j_pw2", "비밀번호 확인", { req: 1, type: "password", autocomplete: "new-password" }) +
+        '<div class="frow"><label>안내</label><div class="ctl">' +
+          '<label class="check"><input type="checkbox" id="j_agree"> 개인정보 수집·이용에 동의합니다. (성명·교회·연락처는 회원 확인 목적으로만 씁니다.)</label>' +
+        "</div></div>" +
+        '<div class="fsubmit"><a class="btn btn-line" href="index.html">취소</a><span class="sp"></span>' +
+          '<button class="btn btn-navy" type="submit">가입 신청</button></div>' +
+      "</form>" +
+      '<div id="joinDone" hidden>' +
+        '<div class="donebox">' +
+          '<span class="ic">✓</span>' +
+          '<span class="bdg gold" data-status-badge>관리자 승인 대기 중</span>' +
+          "<h2 data-done-title>가입이 접수되었습니다</h2>" +
+          "<p><b data-name></b>님, 가입과 동시에 로그인되었습니다.<br>" +
+            '아이디 <b data-id></b><br>' +
+            '<span data-done-msg>결혼정보 목록은 누구나 보실 수 있습니다. 상세 열람은 관리자 승인 후에 가능하며, 승인되면 다시 로그인하지 않으셔도 이 화면에서 바로 열립니다.</span></p>' +
+          '<a class="btn btn-navy" href="family.html" data-next-link>결혼정보 게시판으로</a>' +
+          '<a class="btn btn-line" href="index.html">처음 화면으로</a>' +
+        "</div>" +
+      "</div>" +
+    "</section>";
+
+  var loginHtml =
+    '<section class="authpane" id="paneLogin" role="tabpanel" aria-labelledby="tabLogin" data-pane="login" hidden>' +
+      '<p class="lead">가입하신 아이디와 비밀번호로 로그인해 주세요. 승인 전에는 ‘관리자 승인 대기 중’으로 안내됩니다.</p>' +
+      '<form id="loginForm" novalidate>' +
+        '<div class="lrow"><label for="loginId">아이디</label>' +
+          '<input id="loginId" type="text" placeholder="아이디를 입력하세요" autocomplete="username"></div>' +
+        '<div class="lrow"><label for="loginPw">비밀번호</label>' +
+          '<input id="loginPw" type="password" placeholder="비밀번호를 입력하세요" autocomplete="current-password"></div>' +
+        '<p class="err" id="loginErr"></p>' +
+        '<button class="btn btn-navy" type="submit">로그인</button>' +
+      "</form>" +
+      '<div class="login-link"><a href="find.html">아이디 찾기</a><span class="sp"></span><a href="find.html">비밀번호 찾기</a></div>' +
+    "</section>";
+
+  box.innerHTML =
+    '<div class="authtabs" role="tablist" aria-label="회원가입과 로그인">' +
+      '<button type="button" role="tab" id="tabJoin" data-tab="join" aria-controls="paneJoin" aria-selected="true">회원가입</button>' +
+      '<button type="button" role="tab" id="tabLogin" data-tab="login" aria-controls="paneLogin" aria-selected="false" tabindex="-1">로그인</button>' +
+    "</div>" +
+    joinHtml + loginHtml +
+    '<a class="backlink" href="index.html">처음 화면으로</a>';
+
+  var tabs = [].slice.call(box.querySelectorAll("[role=tab]"));
+  var panes = [].slice.call(box.querySelectorAll("[role=tabpanel]"));
+
+  function select(name, focus) {
+    tabs.forEach(function (t) {
+      var on = t.getAttribute("data-tab") === name;
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.setAttribute("tabindex", on ? "0" : "-1");
+      if (on && focus) t.focus();
+    });
+    panes.forEach(function (p) { p.hidden = p.getAttribute("data-pane") !== name; });
+    var err = document.getElementById("loginErr");
+    if (err && name === "join") { err.textContent = ""; err.classList.remove("on"); }
+  }
+
+  tabs.forEach(function (t) {
+    t.addEventListener("click", function () { select(t.getAttribute("data-tab")); });
+    t.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      var i = tabs.indexOf(t);
+      var n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+      select(n.getAttribute("data-tab"), true);
+    });
+  });
+
+  box.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("[data-tab-go]") : null;
+    if (!b) return;
+    select(b.getAttribute("data-tab-go"), true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  /* 들어온 주소(?tab=login)에 따라 첫 탭을 정합니다. 기본은 회원가입. */
+  select(U.qs("tab").toLowerCase() === "login" ? "login" : "join");
+})();

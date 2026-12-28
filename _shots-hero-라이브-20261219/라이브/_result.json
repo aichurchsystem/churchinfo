@@ -1,0 +1,146 @@
+{
+ "교회정보-나눔장터-1280": {
+  "scrollW_clientW": 0,
+  "heroH": 600,
+  "h1": "이웃과 나누는 나눔 장터",
+  "lines": [
+   {
+    "top": 315.2,
+    "bottom": 373.2,
+    "w": 617.5
+   }
+  ],
+  "lineGap": null,
+  "h1overflow": 0,
+  "fontSize": "58px",
+  "bgLoaded": true,
+  "console_errors": [],
+  "bad_requests": [],
+  "first": "/workspace/work/churchinfo-deploy/_shots-hero-라이브-20261219/라이브/교회정보-나눔장터-1280-1280-첫화면.jpg"
+ },
+ "교회정보-나눔장터-390": {
+  "scrollW_clientW": 0,
+  "heroH": 600,
+  "h1": "이웃과 나누는 / 나눔 장터",
+  "lines": [
+   {
+    "top": 312.1,
+    "bottom": 339.1,
+    "w": 165.2
+   },
+   {
+    "top": 345.7,
+    "bottom": 385.3,
+    "w": 165.2
+   },
+   {
+    "top": 351.7,
+    "bottom": 378.7,
+    "w": 112.3
+   }
+  ],
+  "lineGap": -33.6,
+  "h1overflow": 0,
+  "fontSize": "27.3px",
+  "bgLoaded": true,
+  "console_errors": [],
+  "bad_requests": [],
+  "first": "/workspace/work/churchinfo-deploy/_shots-hero-라이브-20261219/라이브/교회정보-나눔장터-390-390-첫화면.jpg"
+ },
+ "목회정보-서재-1280": {
+  "scrollW_clientW": 0,
+  "heroH": 600,
+  "h1": "사역을 잇는 동역의 자리",
+  "lines": [
+   {
+    "top": 315.2,
+    "bottom": 373.2,
+    "w": 617.5
+   }
+  ],
+  "lineGap": null,
+  "h1overflow": 0,
+  "fontSize": "58px",
+  "bgLoaded": true,
+  "console_errors": [],
+  "bad_requests": [],
+  "first": "/workspace/work/churchinfo-deploy/_shots-hero-라이브-20261219/라이브/목회정보-서재-1280-1280-첫화면.jpg"
+ },
+ "목회정보-서재-390": {
+  "scrollW_clientW": 0,
+  "heroH": 600,
+  "h1": "사역을 잇는 / 동역의 자리",
+  "lines": [
+   {
+    "top": 312.1,
+    "bottom": 339.1,
+    "w": 138.7
+   },
+   {
+    "top": 345.7,
+    "bottom": 385.3,
+    "w": 138.7
+   },
+   {
+    "top": 351.7,
+    "bottom": 378.7,
+    "w": 138.7
+   }
+  ],
+  "lineGap": -33.6,
+  "h1overflow": 0,
+  "fontSize": "27.3px",
+  "bgLoaded": true,
+  "console_errors": [],
+  "bad_requests": [],
+  "first": "/workspace/work/churchinfo-deploy/_shots-hero-라이브-20261219/라이브/목회정보-서재-390-390-첫화면.jpg"
+ },
+ "농어촌교회지원-시골교회-1280": {
+  "scrollW_clientW": 0,
+  "heroH": 600,
+  "h1": "시골 교회와 함께하는 풍성한 나눔",
+  "lines": [
+   {
+    "top": 315.2,
+    "bottom": 373.2,
+    "w": 861.6
+   }
+  ],
+  "lineGap": null,
+  "h1overflow": 0,
+  "fontSize": "58px",
+  "bgLoaded": true,
+  "console_errors": [],
+  "bad_requests": [],
+  "first": "/workspace/work/churchinfo-deploy/_shots-hero-라이브-20261219/라이브/농어촌교회지원-시골교회-1280-1280-첫화면.jpg"
+ },
+ "농어촌교회지원-시골교회-390": {
+  "scrollW_clientW": 0,
+  "heroH": 600,
+  "h1": "시골 교회와 함께하는 / 풍성한 나눔",
+  "lines": [
+   {
+    "top": 312.1,
+    "bottom": 339.1,
+    "w": 251
+   },
+   {
+    "top": 345.7,
+    "bottom": 385.3,
+    "w": 251
+   },
+   {
+    "top": 351.7,
+    "bottom": 378.7,
+    "w": 138.7
+   }
+  ],
+  "lineGap": -33.6,
+  "h1overflow": 0,
+  "fontSize": "27.3px",
+  "bgLoaded": true,
+  "console_errors": [],
+  "bad_requests": [],
+  "first": "/workspace/work/churchinfo-deploy/_shots-hero-라이브-20261219/라이브/농어촌교회지원-시골교회-390-390-첫화면.jpg"
+ }
+}

@@ -1,0 +1,376 @@
+{
+ "교회정보-나눔장터-1280": {
+  "scrollW_clientW": 0,
+  "heroH": 600,
+  "h1": "이웃과 나누는 나눔 장터",
+  "h1lines": [
+   {
+    "top": 315.2,
+    "bottom": 373.2,
+    "w": 617.5
+   }
+  ],
+  "h1lineGap": null,
+  "h1style": {
+   "fontSize": "58px",
+   "lineHeight": "74.24px",
+   "wordBreak": "keep-all"
+  },
+  "h1box": {
+   "w": 617.5,
+   "h": 74.2,
+   "left": 331.3,
+   "right": 948.7
+  },
+  "h1overflow": 0,
+  "bg": "url(\"http://127.0.0.1:8853/assets/img/market-hero.jpg?v=20261219e\")",
+  "bodyBg": "rgb(252, 247, 236)",
+  "boardText": "전체 품목 전체 품목 나눔 판매 성구 비품 악기 방송장비 전체 지역 전체 지역 서울 경기 인천 부산 대구 광",
+  "note": {
+   "bottomGap": 8,
+   "fontSize": "15px"
+  },
+  "console_errors": [],
+  "bad_requests": [],
+  "file": "/workspace/work/churchinfo-deploy/_shots-hero-라이브-20261219/교회정보-나눔장터-1280-1280.jpg",
+  "first": "/workspace/work/churchinfo-deploy/_shots-hero-라이브-20261219/교회정보-나눔장터-1280-1280-첫화면.jpg"
+ },
+ "교회정보-나눔장터-768": {
+  "scrollW_clientW": 0,
+  "heroH": 600,
+  "h1": "이웃과 나누는 나눔 장터",
+  "h1lines": [
+   {
+    "top": 330.8,
+    "bottom": 358.8,
+    "w": 293.7
+   }
+  ],
+  "h1lineGap": null,
+  "h1style": {
+   "fontSize": "28px",
+   "lineHeight": "39.76px",
+   "wordBreak": "keep-all"
+  },
+  "h1box": {
+   "w": 293.7,
+   "h": 39.8,
+   "left": 237.1,
+   "right": 530.9
+  },
+  "h1overflow": 0,
+  "bg": "url(\"http://127.0.0.1:8853/assets/img/market-hero.jpg?v=20261219e\")",
+  "bodyBg": "rgb(252, 247, 236)",
+  "boardText": "전체 품목 전체 품목 나눔 판매 성구 비품 악기 방송장비 전체 지역 전체 지역 서울 경기 인천 부산 대구 광",
+  "note": {
+   "bottomGap": 8,
+   "fontSize": "15px"
+  },
+  "console_errors": [],
+  "bad_requests": [],
+  "file": "/workspace/work/churchinfo-deploy/_shots-hero-라이브-20261219/교회정보-나눔장터-768-768.jpg",
+  "first": "/workspace/work/churchinfo-deploy/_shots-hero-라이브-20261219/교회정보-나눔장터-768-768-첫화면.jpg"
+ },
+ "교회정보-나눔장터-560": {
+  "scrollW_clientW": 0,
+  "heroH": 600,
+  "h1": "이웃과 나누는\n나눔 장터",
+  "h1lines": [
+   {
+    "top": 311.1,
+    "bottom": 339.1,
+    "w": 171.1
+   },
+   {
+    "top": 345.7,
+    "bottom": 386.3,
+    "w": 171.1
+   },
+   {
+    "top": 351.7,
+    "bottom": 379.7,
+    "w": 116.2
+   }
+  ],
+  "h1lineGap": -34.6,
+  "h1style": {
+   "fontSize": "28px",
+   "lineHeight": "40.6px",
+   "wordBreak": "keep-all"
+  },
+  "h1box": {
+   "w": 171.1,
+   "h": 81.2,
+   "left": 194.5,
+   "right": 365.5
+  },
+  "h1overflow": 0,
+  "bg": "url(\"http://127.0.0.1:8853/assets/img/market-hero.jpg?v=20261219e\")",
+  "bodyBg": "rgb(252, 247, 236)",
+  "boardText": "전체 품목 전체 품목 나눔 판매 성구 비품 악기 방송장비 전체 지역 전체 지역 서울 경기 인천 부산 대구 광",
+  "note": {
+   "bottomGap": 6,
+   "fontSize": "13px"
+  },
+  "console_errors": [],
+  "bad_requests": [],
+  "file": "/workspace/work/churchinfo-deploy/_shots-hero-라이브-20261219/교회정보-나눔장터-560-560.jpg",
+  "first": "/workspace/work/churchinfo-deploy/_shots-hero-라이브-20261219/교회정보-나눔장터-560-560-첫화면.jpg"
+ },
+ "교회정보-나눔장터-390": {
+  "scrollW_clientW": 0,
+  "heroH": 600,
+  "h1": "이웃과 나누는\n나눔 장터",
+  "h1lines": [
+   {
+    "top": 312.1,
+    "bottom": 339.1,
+    "w": 165.2
+   },
+   {
+    "top": 345.7,
+    "bottom": 385.3,
+    "w": 165.2
+   },
+   {
+    "top": 351.7,
+    "bottom": 378.7,
+    "w": 112.3
+   }
+  ],
+  "h1lineGap": -33.6,
+  "h1style": {
+   "fontSize": "27.3px",
+   "lineHeight": "39.585px",
+   "wordBreak": "keep-all"
+  },
+  "h1box": {
+   "w": 165.2,
+   "h": 79.2,
+   "left": 112.4,
+   "right": 277.6
+  },
+  "h1overflow": 0,
+  "bg": "url(\"http://127.0.0.1:8853/assets/img/market-hero.jpg?v=20261219e\")",
+  "bodyBg": "rgb(252, 247, 236)",
+  "boardText": "전체 품목 전체 품목 나눔 판매 성구 비품 악기 방송장비 전체 지역 전체 지역 서울 경기 인천 부산 대구 광",
+  "note": {
+   "bottomGap": 6,
+   "fontSize": "13px"
+  },
+  "console_errors": [],
+  "bad_requests": [],
+  "file": "/workspace/work/churchinfo-deploy/_shots-hero-라이브-20261219/교회정보-나눔장터-390-390.jpg",
+  "first": "/workspace/work/churchinfo-deploy/_shots-hero-라이브-20261219/교회정보-나눔장터-390-390-첫화면.jpg"
+ },
+ "교회정보-나눔장터-360": {
+  "scrollW_clientW": 0,
+  "heroH": 600,
+  "h1": "이웃과 나누는\n나눔 장터",
+  "h1lines": [
+   {
+    "top": 314.2,
+    "bottom": 339.2,
+    "w": 152.5
+   },
+   {
+    "top": 345.7,
+    "bottom": 382.2,
+    "w": 152.5
+   },
+   {
+    "top": 350.7,
+    "bottom": 375.7,
+    "w": 103.5
+   }
+  ],
+  "h1lineGap": -31.5,
+  "h1style": {
+   "fontSize": "25.2px",
+   "lineHeight": "36.54px",
+   "wordBreak": "keep-all"
+  },
+  "h1box": {
+   "w": 152.5,
+   "h": 73.1,
+   "left": 103.8,
+   "right": 256.2
+  },
+  "h1overflow": 0,
+  "bg": "url(\"http://127.0.0.1:8853/assets/img/market-hero.jpg?v=20261219e\")",
+  "bodyBg": "rgb(252, 247, 236)",
+  "boardText": "전체 품목 전체 품목 나눔 판매 성구 비품 악기 방송장비 전체 지역 전체 지역 서울 경기 인천 부산 대구 광",
+  "note": {
+   "bottomGap": 6,
+   "fontSize": "13px"
+  },
+  "console_errors": [],
+  "bad_requests": [],
+  "file": "/workspace/work/churchinfo-deploy/_shots-hero-라이브-20261219/교회정보-나눔장터-360-360.jpg",
+  "first": "/workspace/work/churchinfo-deploy/_shots-hero-라이브-20261219/교회정보-나눔장터-360-360-첫화면.jpg"
+ },
+ "목회정보-서재-1280": {
+  "scrollW_clientW": 0,
+  "heroH": 600,
+  "h1": "사역을 잇는 동역의 자리",
+  "h1lines": [
+   {
+    "top": 315.2,
+    "bottom": 373.2,
+    "w": 617.5
+   }
+  ],
+  "h1lineGap": null,
+  "h1style": {
+   "fontSize": "58px",
+   "lineHeight": "74.24px",
+   "wordBreak": "keep-all"
+  },
+  "h1box": {
+   "w": 617.5,
+   "h": 74.2,
+   "left": 331.3,
+   "right": 948.7
+  },
+  "h1overflow": 0,
+  "bg": "url(\"http://127.0.0.1:8853/assets/img/ministry-hero.jpg?v=20261219e\")",
+  "bodyBg": "rgb(238, 244, 251)",
+  "boardText": "전체 직분 전체 직분 후임자 부목사 전임사역자 파트타임 전체 노회 전체 노회 서울강동노회 서울동부노회 서울서",
+  "note": {
+   "bottomGap": 8,
+   "fontSize": "15px"
+  },
+  "console_errors": [],
+  "bad_requests": [],
+  "file": "/workspace/work/churchinfo-deploy/_shots-hero-라이브-20261219/목회정보-서재-1280-1280.jpg",
+  "first": "/workspace/work/churchinfo-deploy/_shots-hero-라이브-20261219/목회정보-서재-1280-1280-첫화면.jpg"
+ },
+ "목회정보-서재-390": {
+  "scrollW_clientW": 0,
+  "heroH": 600,
+  "h1": "사역을 잇는\n동역의 자리",
+  "h1lines": [
+   {
+    "top": 312.1,
+    "bottom": 339.1,
+    "w": 138.7
+   },
+   {
+    "top": 345.7,
+    "bottom": 385.3,
+    "w": 138.7
+   },
+   {
+    "top": 351.7,
+    "bottom": 378.7,
+    "w": 138.7
+   }
+  ],
+  "h1lineGap": -33.6,
+  "h1style": {
+   "fontSize": "27.3px",
+   "lineHeight": "39.585px",
+   "wordBreak": "keep-all"
+  },
+  "h1box": {
+   "w": 138.7,
+   "h": 79.2,
+   "left": 125.6,
+   "right": 264.4
+  },
+  "h1overflow": 0,
+  "bg": "url(\"http://127.0.0.1:8853/assets/img/ministry-hero.jpg?v=20261219e\")",
+  "bodyBg": "rgb(238, 244, 251)",
+  "boardText": "전체 직분 전체 직분 후임자 부목사 전임사역자 파트타임 전체 노회 전체 노회 서울강동노회 서울동부노회 서울서",
+  "note": {
+   "bottomGap": 6,
+   "fontSize": "13px"
+  },
+  "console_errors": [],
+  "bad_requests": [],
+  "file": "/workspace/work/churchinfo-deploy/_shots-hero-라이브-20261219/목회정보-서재-390-390.jpg",
+  "first": "/workspace/work/churchinfo-deploy/_shots-hero-라이브-20261219/목회정보-서재-390-390-첫화면.jpg"
+ },
+ "농어촌교회지원-시골교회-1280": {
+  "scrollW_clientW": 0,
+  "heroH": 600,
+  "h1": "시골 교회와 함께하는 풍성한 나눔",
+  "h1lines": [
+   {
+    "top": 315.2,
+    "bottom": 373.2,
+    "w": 861.6
+   }
+  ],
+  "h1lineGap": null,
+  "h1style": {
+   "fontSize": "58px",
+   "lineHeight": "74.24px",
+   "wordBreak": "keep-all"
+  },
+  "h1box": {
+   "w": 861.6,
+   "h": 74.2,
+   "left": 209.2,
+   "right": 1070.8
+  },
+  "h1overflow": 0,
+  "bg": "url(\"http://127.0.0.1:8853/assets/img/local-hero.jpg?v=20261219e\")",
+  "bodyBg": "rgb(248, 248, 236)",
+  "boardText": "농어촌 교회 생산품 판매 지원 농어촌 교회의 생산품 판매와 지원 소식을 안내합니다. 전체 품목 전체 품목",
+  "note": {
+   "bottomGap": 8,
+   "fontSize": "15px"
+  },
+  "console_errors": [],
+  "bad_requests": [],
+  "file": "/workspace/work/churchinfo-deploy/_shots-hero-라이브-20261219/농어촌교회지원-시골교회-1280-1280.jpg",
+  "first": "/workspace/work/churchinfo-deploy/_shots-hero-라이브-20261219/농어촌교회지원-시골교회-1280-1280-첫화면.jpg"
+ },
+ "농어촌교회지원-시골교회-390": {
+  "scrollW_clientW": 0,
+  "heroH": 600,
+  "h1": "시골 교회와 함께하는\n풍성한 나눔",
+  "h1lines": [
+   {
+    "top": 312.1,
+    "bottom": 339.1,
+    "w": 251
+   },
+   {
+    "top": 345.7,
+    "bottom": 385.3,
+    "w": 251
+   },
+   {
+    "top": 351.7,
+    "bottom": 378.7,
+    "w": 138.7
+   }
+  ],
+  "h1lineGap": -33.6,
+  "h1style": {
+   "fontSize": "27.3px",
+   "lineHeight": "39.585px",
+   "wordBreak": "keep-all"
+  },
+  "h1box": {
+   "w": 251,
+   "h": 79.2,
+   "left": 69.5,
+   "right": 320.5
+  },
+  "h1overflow": 0,
+  "bg": "url(\"http://127.0.0.1:8853/assets/img/local-hero.jpg?v=20261219e\")",
+  "bodyBg": "rgb(248, 248, 236)",
+  "boardText": "농어촌 교회 생산품 판매 지원 농어촌 교회의 생산품 판매와 지원 소식을 안내합니다. 전체 품목 전체 품목",
+  "note": {
+   "bottomGap": 6,
+   "fontSize": "13px"
+  },
+  "console_errors": [],
+  "bad_requests": [],
+  "file": "/workspace/work/churchinfo-deploy/_shots-hero-라이브-20261219/농어촌교회지원-시골교회-390-390.jpg",
+  "first": "/workspace/work/churchinfo-deploy/_shots-hero-라이브-20261219/농어촌교회지원-시골교회-390-390-첫화면.jpg"
+ }
+}

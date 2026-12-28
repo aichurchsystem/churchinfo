@@ -984,7 +984,7 @@
      settings/main.familyHide = { "12": { photo:1, church:1 }, "s5": { ... } } — 성 1이면 그 항목을 숨김.
      서버에 올라온 글은 번호("12"), 화면 확인용 예시 글은 "s" + 번호("s12"). */
   var FAM_FIELDS = [
-    { k: "photo", l: "사진" }, { k: "gender", l: "성별" }, { k: "name", l: "이름" },
+    { k: "gender", l: "성별" }, { k: "name", l: "이름" },
     { k: "birth", l: "생년월일" }, { k: "region", l: "지역" }, { k: "marital", l: "혼인" },
     { k: "target", l: "만남 대상" }, { k: "state", l: "진행 상태" },
     { k: "church", l: "소속 교회" }, { k: "pastor", l: "담임 목사" }, { k: "presby", l: "노회" },

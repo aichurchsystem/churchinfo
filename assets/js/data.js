@@ -276,7 +276,6 @@
       { k: "church", l: "소속 교회" },
       { k: "pastor", l: "담임 목사 이름" },
       { k: "presby", l: "노회", type: "text", ph: "예: 서울강동노회" },
-      { k: "photo", l: "사진", req: 1, type: "file", accept: "image/jpeg,image/png", hint: "JPG·PNG 1장 · 꼭 올려 주세요 · 8MB 이하" },
       { k: "spouse", l: "배우자 이상형", type: "textarea", hint: "원하는 배우자의 조건·바람을 적어 주세요." },
       { k: "intro", l: "내용", type: "textarea", hint: "자기소개·가정 환경·신앙 생활 등 본인 이야기를 적어 주세요." },
       { k: "etc", l: "기타", type: "textarea", hint: "자격증 등 덧붙일 내용" }

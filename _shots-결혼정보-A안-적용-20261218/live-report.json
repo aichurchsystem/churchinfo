@@ -1,0 +1,54 @@
+{
+ "checks": {
+  "라이브-첫화면": {
+   "v22": true,
+   "title": "첫 화면 · 백석총회 교회정보팀",
+   "bn": true
+  },
+  "라이브-결혼정보-A안": {
+   "hero": true,
+   "guide": 4,
+   "band": true,
+   "title": "믿음 안에서 만나는 인연",
+   "v22": true,
+   "rows": 1,
+   "emptyText": "등록된 게시글이 없습니다. 검색 조건을 바꾸거나 새 글을 작성해 주세요."
+  },
+  "라이브-pjy323-관리자로그인": true,
+  "라이브-회원관리-전체관리자": [
+   "2026-12-18 박재용 목사 admin@churchinfo.kr — 승인 전체 관리자 관리자 계정",
+   "2026-12-18 박재용 목사 pjy323@churchinfo.kr — 승인 전체 관리자 관리자 계정"
+  ],
+  "라이브-비회원-상세-이동": "https://churchinfo.kr/join.html?next=item.html%3Fb%3Dfamily%26no%3D1"
+ },
+ "console": {
+  "live-index-1440": [],
+  "live-family-1440": [],
+  "live-family-390": [],
+  "live-admin-pjy323": [],
+  "live-gate": []
+ },
+ "overflow": {
+  "live-index-1440": {
+   "scrollW-clientW": 0,
+   "offenders": [
+    "IMG.bn-img"
+   ]
+  },
+  "live-family-1440": {
+   "scrollW-clientW": 0,
+   "offenders": []
+  },
+  "live-family-390": {
+   "scrollW-clientW": 0,
+   "offenders": []
+  }
+ },
+ "shots": [
+  "32-배포후-실제-첫화면-1440.jpg",
+  "30-배포후-실제-결혼정보-1440.jpg",
+  "31-배포후-실제-결혼정보-390.jpg",
+  "33-배포후-관리자-pjy323-관리자화면-1440.jpg",
+  "34-배포후-관리자-회원관리-1440.jpg"
+ ]
+}

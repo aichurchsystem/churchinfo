@@ -837,7 +837,7 @@ input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
 
 /* ── 결혼정보 상세: 사진 왼쪽 크게 · 사연 오른쪽 (2026-12-19) ── */
 .fd-sheet{padding:26px 26px 18px}
-.fd{display:grid;grid-template-columns:300px minmax(0,1fr);gap:30px;align-items:start}
+.fd{display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:start}
 .fd-photo{position:relative;border-radius:14px;overflow:hidden;background:#F2EADB;aspect-ratio:3/4;box-shadow:0 10px 26px rgba(90,66,26,.14)}
 .fd-photo img{width:100%;height:100%;object-fit:cover;display:block}
 .fd-badge{position:absolute;left:10px;bottom:10px;background:rgba(255,252,246,.92);color:#7A5714;font-size:13px;font-weight:800;padding:5px 12px;border-radius:999px}

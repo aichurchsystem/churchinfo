@@ -1,0 +1,264 @@
+{
+ "steps": [
+  {
+   "k": "pc-util",
+   "v": "로그인 | 회원가입"
+  },
+  {
+   "k": "pc-util-links",
+   "v": [
+    [
+     "로그인",
+     "join.html?tab=login"
+    ],
+    [
+     "회원가입",
+     "join.html"
+    ]
+   ]
+  },
+  {
+   "k": "join-initial",
+   "v": {
+    "btn": true,
+    "err": "agree-err",
+    "hint": true,
+    "termsReq": true,
+    "agreeReq": true
+   }
+  },
+  {
+   "k": "after-terms-only",
+   "v": {
+    "btn": true,
+    "err": "agree-err on",
+    "errText": "약관 동의가 필요합니다.\n‘이용약관’과 ‘개인정보 수집·이용 및 보관’ 두 항목을 모두 체크하셔야 가입하실 수 있습니다."
+   }
+  },
+  {
+   "k": "blocked-submit",
+   "v": {
+    "doneHidden": true,
+    "btnDisabled": true
+   }
+  },
+  {
+   "k": "after-both",
+   "v": {
+    "btn": false,
+    "err": "agree-err",
+    "hintHidden": true
+   }
+  },
+  {
+   "k": "pc-join-done",
+   "v": {
+    "doneVisible": true,
+    "text": "✓ 관리자 승인 대기 중 가입이 접수되었습니다 점검용테스트님, 가입과 동시에 로그인되었습니다. 아이디 zztest2626 결혼정보 목록은 누구나 보실 수 있습니다. 상세 열람은 관리자 승인 후에 가능하며, 승인되면 다시 로그인하지 않으셔도 이 화면에서 바로 열립니다. 결혼정보 게시판으로처음 화면으로",
+    "sess": "{\"id\":\"zztest2626\",\"name\":\"점검용테스트\",\"admin\":false,\"status\":\"승인대기\",\"at\":1798273407801}"
+   }
+  },
+  {
+   "k": "members-doc",
+   "v": {
+    "appliedAt": "2026-12-26",
+    "privacyAgree": true,
+    "id": "zztest2626",
+    "name": "점검용테스트",
+    "privacyAgreeAt": "2026-12-26T08:23:25.902Z",
+    "termsAgreeAt": "2026-12-26T08:23:25.902Z",
+    "status": "승인대기",
+    "termsAgree": true,
+    "privacyVersion": "2026-12-26",
+    "pwHash": "saa2fab435819efd07785f9d042b5f79814869b5efb98ffceb0026695fd862d89",
+    "termsVersion": "2026-12-26"
+   }
+  },
+  {
+   "k": "profile-doc",
+   "v": {
+    "tel": "010-0000-0000",
+    "presby": "서울강동노회",
+    "appliedAt": "2026-12-26",
+    "id": "zztest2626",
+    "church": "점검용교회",
+    "name": "점검용테스트",
+    "role": "목사",
+    "email": "zztest@example.com"
+   }
+  },
+  {
+   "k": "family-anon-links",
+   "v": {
+    "detail": [
+     "join.html?next=item.html%3Fb%3Dfamily%26no%3D12",
+     "join.html?next=item.html%3Fb%3Dfamily%26no%3D11",
+     "join.html?next=item.html%3Fb%3Dfamily%26no%3D10"
+    ],
+    "write": [
+     "join.html?next=write.html%3Fb%3Dfamily"
+    ]
+   }
+  },
+  {
+   "k": "write-anon-url",
+   "v": "join.html?next=write.html%3Fb%3Dfamily"
+  },
+  {
+   "k": "detail-anon-url",
+   "v": "join.html?next=item.html%3Fb%3Dfamily%26no%3D12"
+  },
+  {
+   "k": "market-write-anon",
+   "v": {
+    "url": "/write.html",
+    "form": true
+   }
+  },
+  {
+   "k": "pending-detail",
+   "v": "대한예수교장로회 백석총회 교회정보팀 점검용테스트님 | 로그아웃 목회정보 교회정보 농어촌 교회 지원 결혼정보 결혼정보 홈 › 결혼정보 › 상세보기 관리자 승인 대기 중 가입이 접수되었습니다. 관리자 승인 후 열람하실 수 있습니다. 승인되면 다시 로그인하지 않으셔도 이 화면이 저절로 열립니다. 관리자 승인 후 열람하실 수 있습니다 점검용테스트님, 가입과 동시에 로그인되었습니다. 관리자 승인이 완료되면 이 화면이 자동으로 바뀌며, 다시 로그인하지 않으셔도 열립니다. "
+  },
+  {
+   "k": "pending-write",
+   "v": "대한예수교장로회 백석총회 교회정보팀 점검용테스트님 | 로그아웃 목회정보 교회정보 농어촌 교회 지원 결혼정보 결혼정보 글쓰기 관리자 승인 대기 중 가입이 접수되었습니다. 관리자 승인 후 등록하실 수 있습니다. 승인되면 다시 로그인하지 않으셔도 이 화면이 저절로 열립니다. 관리자 승인 후 등록하실 수 있습니다 점검용테스트님, 가입과 동시에 로그인되었습니다. 관리자 승인이 완료되면 이 화면이 자동으로 바뀌며, 다시 로그인하지 않으셔도 열립니다. 문의: 교회정보팀 01"
+  },
+  {
+   "k": "stale-detail",
+   "v": "대한예수교장로회 백석총회 교회정보팀 점검용테스트님 | 로그아웃 목회정보 교회정보 농어촌 교회 지원 결혼정보 결혼정보 홈 › 결혼정보 › 상세보기 관리자 승인 대기 중 가입이 접수되었습니다. 관리자 승인 후 열람하실 수 있습니다. 승인되면 다시 로그인하지 않으셔도 이 화면이 저절로 열립니다. 관리자 승인 후 열람하실 수 있습니다 점검용테스트님, 가입과 동시에"
+  },
+  {
+   "k": "stale-detail-sess",
+   "v": "{\"id\":\"zztest2626\",\"name\":\"점검용테스트\",\"admin\":false,\"status\":\"승인대기\"}"
+  },
+  {
+   "k": "stale-write",
+   "v": "대한예수교장로회 백석총회 교회정보팀 점검용테스트님 | 로그아웃 목회정보 교회정보 농어촌 교회 지원 결혼정보 결혼정보 글쓰기 관리자 승인 대기 중 가입이 접수되었습니다. 관리자 승인 후 등록하실 수 있습니다. 승인되면 다시 로그인하지 않으셔도 이 화면이 저절로 열립니다. 관리자 승인 후 등록하실 수 있습니다 점검용테스트님, 가입과 동시에 로그인되었습니다. 관"
+  },
+  {
+   "k": "admin-member-rows",
+   "v": [
+    "2026-12-26 점검용테스트 점검용교회 · 서울강동노회 · 목사 zztest@example.com 010-0000-0000 동의 2026-12-26 · v2026-12-26 승인대기 승인 반려 삭제",
+    "2026-12-18 박재용 목사 admin@churchinfo.kr — 관리자 계정 승인 전체 관리자 관리자 계정",
+    "2026-12-18 박재용 목사 pjy323@churchinfo.kr — 관리자 계정 승인 전체 관리자 관리자 계정"
+   ]
+  },
+  {
+   "k": "admin-after-approve",
+   "v": "2026-12-18 박재용 목사 pjy323@churchinfo.kr — 관리자 계정 승인 전체 관리자 관리자 계정"
+  },
+  {
+   "k": "approved-detail",
+   "v": {
+    "sheet": true,
+    "text": "대한예수교장로회 백석총회 교회정보팀 점검용테스트님 | 로그아웃 목회정보 교회정보 농어촌 교회 지원 결혼정보 결혼정보 홈 › 결혼정보 › 상세보기 배우자 구함 서울에 다니는 청년입니다 여 김○○ 1996년생 서울 초혼 배우자 찾음 소속 교회 한빛교회 담임 목사 김은호 목사 노회 서울동노회"
+   }
+  },
+  {
+   "k": "approved-write",
+   "v": {
+    "form": true,
+    "title": "결혼정보 등록"
+   }
+  },
+  {
+   "k": "approved-family-links",
+   "v": {
+    "detail": [
+     "join.html?next=item.html%3Fb%3Dfamily%26no%3D12",
+     "join.html?next=item.html%3Fb%3Dfamily%26no%3D11"
+    ],
+    "write": [
+     "join.html?next=write.html%3Fb%3Dfamily"
+    ]
+   }
+  },
+  {
+   "k": "admin-after-hold",
+   "v": [
+    "2026-12-26 점검용테스트 점검용교회 · 서울강동노회 · 목사 zztest@example.com 010-0000-0000 동의 2026-12-26 · v2026-12-26 승인대기 승인 반려 삭제",
+    "2026-12-18 박재용 목사 admin@churchinfo.kr — 관리자 계정 승인 전체 관리자 관리자 계정",
+    "2026-12-18 박재용 목사 pjy323@churchinfo.kr — 관리자 계정 승인 전체 관리자 관리자 계정"
+   ]
+  },
+  {
+   "k": "revoked-stale-detail",
+   "v": "대한예수교장로회 백석총회 교회정보팀 점검용테스트님 | 로그아웃 목회정보 교회정보 농어촌 교회 지원 결혼정보 결혼정보 홈 › 결혼정보 › 상세보기 관리자 승인 대기 중 가입이 접수되었습니다. 관리자 승인 후 열람하실 수 있습니다. 승인되면 다시 로그인하지 않으셔도 이 화면이 저절로 열립니"
+  },
+  {
+   "k": "admin-after-reject",
+   "v": [
+    "2026-12-26 점검용테스트 점검용교회 · 서울강동노회 · 목사 zztest@example.com 010-0000-0000 동의 2026-12-26 · v2026-12-26 반려 승인 삭제",
+    "2026-12-18 박재용 목사 admin@churchinfo.kr — 관리자 계정 승인 전체 관리자 관리자 계정",
+    "2026-12-18 박재용 목사 pjy323@churchinfo.kr — 관리자 계정 승인 전체 관리자 관리자 계정"
+   ]
+  },
+  {
+   "k": "rejected-detail",
+   "v": "대한예수교장로회 백석총회 교회정보팀 점검용테스트님 | 로그아웃 목회정보 교회정보 농어촌 교회 지원 결혼정보 결혼정보 홈 › 결혼정보 › 상세보기 가입 신청이 반려되었습니다. 교회정보팀(010-9971-5004)으로 "
+  },
+  {
+   "k": "admin-detail",
+   "v": {
+    "fd": true,
+    "text": "대한예수교장로회 백석총회 교회정보팀 관리자 | 로그아웃 목회정보 교회정보 농어촌 교회 지원 결혼정보 결혼정보 홈 › 결혼정보 › 상세보기 배우자 구함 서울에 다니는 청년입니다 여 김○○ 1996년생 서울 초혼 배우자"
+   }
+  },
+  {
+   "k": "mob-util",
+   "v": "로그인 | 회원가입"
+  },
+  {
+   "k": "mob-join-done",
+   "v": "✓ 관리자 승인 대기 중 가입이 접수되었습니다 점검용테스트님, 가입과 동시에 로그인되었습니다. 아이디 zztestm26 결혼정보 목록은 누구나 보실 수 있습니다. 상세 열람은 관리자 승인 후에 가능하며, 승인되면 다시 로그인하지 않으셔도 이 화면에서 바로 열립니다. 결혼정보 게시판으로처"
+  },
+  {
+   "k": "mob-overflow",
+   "v": 0
+  },
+  {
+   "k": "mob-write-anon-url",
+   "v": "join.html?next=write.html%3Fb%3Dfamily"
+  },
+  {
+   "k": "mob-detail-anon-url",
+   "v": "join.html?next=item.html%3Fb%3Dfamily%26no%3D12"
+  },
+  {
+   "k": "after-cleanup-rows",
+   "v": [
+    "2026-12-18 박재용 목사 admin@churchinfo.kr — 관리자 계정 승인 전체 관리자 관리자 계정",
+    "2026-12-18 박재용 목사 pjy323@churchinfo.kr — 관리자 계정 승인 전체 관리자 관리자 계정"
+   ]
+  },
+  {
+   "k": "verify-deleted-zztest2626-members",
+   "v": {
+    "_error": 404,
+    "_body": "{\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"Document \\\"projects/churchinfo-team/databases/(default)/documents/members/zztest2626\\\" not found.\",\n    \"status\": \"NOT_FOUND\"\n  }\n}\n"
+   }
+  },
+  {
+   "k": "verify-deleted-zztest2626-profile",
+   "v": {
+    "_error": 404,
+    "_body": "{\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"Document \\\"projects/churchinfo-team/databases/(default)/documents/memberProfiles/zztest2626\\\" not found.\",\n    \"status\": \"NOT_FOUND\"\n  }\n}\n"
+   }
+  },
+  {
+   "k": "verify-deleted-zztestm26-members",
+   "v": {
+    "_error": 404,
+    "_body": "{\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"Document \\\"projects/churchinfo-team/databases/(default)/documents/members/zztestm26\\\" not found.\",\n    \"status\": \"NOT_FOUND\"\n  }\n}\n"
+   }
+  },
+  {
+   "k": "verify-deleted-zztestm26-profile",
+   "v": {
+    "_error": 404,
+    "_body": "{\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"Document \\\"projects/churchinfo-team/databases/(default)/documents/memberProfiles/zztestm26\\\" not found.\",\n    \"status\": \"NOT_FOUND\"\n  }\n}\n"
+   }
+  }
+ ],
+ "console": []
+}

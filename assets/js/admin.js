@@ -162,11 +162,11 @@
       return {
         no: p.no, hk: U.famHideKey(p.no, false), real: true,
         name: p.writer || f.writer || "", sex: p.gender || f.gender || "",
-        region: p.addr || f.addr || p.region || "", photo: p.photoData || ""
+        region: p.addr || f.addr || p.region || ""
       };
     });
     return ((window.CI && CI.boards.family && CI.boards.family.rows) || []).map(function (r) {
-      return { no: r.no, hk: U.famHideKey(r.no, true), real: false, name: r.writer || "", sex: r.gender || "", region: r.region || "", photo: r.photo || "" };
+      return { no: r.no, hk: U.famHideKey(r.no, true), real: false, name: r.writer || "", sex: r.gender || "", region: r.region || "" };
     });
   }
   function familyPanel() {
@@ -179,11 +179,8 @@
       (sample ? ' 지금은 서버에 올라온 글이 없어 화면 확인용 예시 글이 보입니다.' : '') + '</p>';
     h += '<div style="display:flex;flex-direction:column;gap:10px">';
     rows.forEach(function (r) {
-      var thumb = r.photo
-        ? '<img src="' + U.esc(r.photo) + '" alt="" style="width:76px;height:96px;object-fit:cover;border-radius:4px;background:#EEE">'
-        : '<div style="width:76px;height:96px;border-radius:4px;background:#EEE"></div>';
       h += '<div style="border:1px solid #E1E8F0;border-radius:6px;padding:10px 12px;display:flex;gap:12px;align-items:flex-start">';
-      h += thumb + '<div style="flex:1;min-width:0">';
+      h += '<div style="flex:1;min-width:0">';
       h += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">' +
         '<b style="color:#14294B;font-size:15px">No. ' + U.esc(String(r.no)) + ' · ' + U.esc(r.name || "○○○") + '</b>' +
         '<span style="font-size:12px;color:#8494A9">' + U.esc(r.sex || "") + (r.region ? " · " + U.esc(r.region) : "") + '</span>' +
