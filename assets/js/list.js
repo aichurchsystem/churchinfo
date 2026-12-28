@@ -141,7 +141,8 @@
       name: p.writer || p.name || "", birth: famYear(p.birth),
       region: p.addr || p.region || "", mar: p.marital || "",
       target: p.target || "배우자", state: p.state || "배우자 구함",
-      head: p.etc || p.spouse || p.head || "", story: p.intro || p.story || ""
+      head: p.etc || p.spouse || p.head || "", story: p.intro || p.story || "",
+      hk: U.famHideKey(p.no, !!p.sample)
     };
   }
   function famItems() {
@@ -180,24 +181,25 @@
   }
 
   function famRowHtml(p) {
+    var H = function (k) { return U.famIsHidden(p.hk, k); };
     var tg = p.target === "선교사" ? "tg2" : "tg";
     var w = p.sex === "여" ? " w" : "";
-    var img = p.photo
+    var img = (p.photo && !H("photo"))
       ? '<img src="' + U.esc(p.photo) + '" alt="' + U.esc(famMaskName(p.name)) + ' 등록 사진" loading="lazy">'
       : "";
     return '<div class="fl-row">' +
       '<span class="fl-no">No. ' + U.esc(String(p.no)) + '</span>' +
-      '<div class="fl-photo">' + img + '</div>' +
-      '<div class="fl-sexcell"><span class="fl-sex' + w + '">' + U.esc(p.sex || "") + '</span></div>' +
-      '<div class="fl-namebox"><span class="fl-name">' + U.esc(famMaskName(p.name)) +
-        (p.birth ? ' <small>' + U.esc(p.birth) + '</small>' : '') + '</span>' +
+      '<div class="fl-photo">' + (img || (H("photo") ? '<span style="font-size:11px;color:#9AA3B0">비공개</span>' : "")) + '</div>' +
+      '<div class="fl-sexcell">' + (H("gender") ? "" : '<span class="fl-sex' + w + '">' + U.esc(p.sex || "") + '</span>') + '</div>' +
+      '<div class="fl-namebox"><span class="fl-name">' + U.esc(famMaskName(p.name, H("name"))) +
+        ((p.birth && !H("birth")) ? ' <small>' + U.esc(p.birth) + '</small>' : '') + '</span>' +
         (p.head ? '<span class="fl-head-txt">' + U.esc(p.head) + '</span>' : '') +
         (p.story ? '<span class="fl-story">' + U.esc(p.story) + '</span>' : '') + '</div>' +
-      '<div class="fl-cell">' + U.esc(p.region || "미정") + '</div>' +
-      '<div class="fl-cell">' + U.esc(p.mar || "") + '</div>' +
-      '<div><span class="fl-tag ' + tg + '">' + U.esc(p.target || "배우자") + '</span></div>' +
-      '<div><span class="fl-tag ' + famStClass(p.state) + '">' + U.esc(p.state || "") + '</span></div>' +
-      '<div class="fl-tel">010-○○○○</div>' +
+      '<div class="fl-cell">' + (H("region") ? "" : U.esc(p.region || "미정")) + '</div>' +
+      '<div class="fl-cell">' + (H("marital") ? "" : U.esc(p.mar || "")) + '</div>' +
+      '<div>' + (H("target") ? "" : '<span class="fl-tag ' + tg + '">' + U.esc(p.target || "배우자") + '</span>') + '</div>' +
+      '<div>' + (H("state") ? "" : '<span class="fl-tag ' + famStClass(p.state) + '">' + U.esc(p.state || "") + '</span>') + '</div>' +
+      '<div class="fl-tel">' + (H("tel") ? "" : "010-○○○○") + '</div>' +
       '<a class="fl-more" href="' + famDetailHref(p.no) + '">상세보기</a>' +
       '</div>';
   }

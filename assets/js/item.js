@@ -99,43 +99,91 @@
   S.on(begin);
 
 
+  /* ── 관리자 노출 설정 (2026-12-28 목사님 지시) — 결혼정보 사람마다 항목별 노출/숨김 ── */
+  function famAdminPanel(hk) {
+    var h = '<div class="fam-admin" style="margin:18px 0 0;padding:14px 16px;border:1px solid #C9D8EA;border-radius:8px;background:#F6FAFF">';
+    h += '<div style="font-weight:700;color:#1B3B66;font-size:16px">관리자 노출 설정</div>';
+    h += '<div style="font-size:13px;color:#6C7C92;margin:4px 0 10px;line-height:1.5">체크한 항목은 사이트에 보이고, 체크를 풀면 그 항목이 숨겨집니다. 바꾸면 바로 저장됩니다.</div>';
+    h += '<div style="display:flex;flex-wrap:wrap;gap:6px">';
+    U.FAM_FIELDS.forEach(function (f) {
+      var on = !U.famIsHidden(hk, f.k);
+      h += '<label style="display:inline-flex;align-items:center;gap:5px;border:1px solid ' + (on ? '#BBD4EE' : '#D9DDE2') + ';border-radius:999px;padding:5px 11px;font-size:14px;cursor:pointer;background:' + (on ? '#EAF2FC' : '#F2F2F2') + ';color:' + (on ? '#1B3B66' : '#8A93A0') + '">' +
+        '<input type="checkbox" class="fam-hide-cb" data-k="' + f.k + '"' + (on ? ' checked' : '') + ' style="margin:0">' + f.l + '</label>';
+    });
+    h += '</div></div>';
+    return h;
+  }
+  function bindFamAdmin(hk, redraw) {
+    host.querySelectorAll(".fam-hide-cb").forEach(function (cb) {
+      cb.addEventListener("change", function () {
+        var k = cb.getAttribute("data-k");
+        cb.disabled = true;
+        U.famSaveHide(hk, k, !cb.checked).then(function () { redraw(); }, function () {
+          cb.disabled = false; cb.checked = !cb.checked;
+          alert("노출 설정을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+        });
+      });
+    });
+  }
+  var FAM_ENTRY_KEY = {
+    "분류": "div", "구분": "marital", "성별": "gender", "이름": "name", "생년월일": "birth",
+    "학력": "edu", "연락처": "tel", "주소": "region", "소속 교회": "church",
+    "담임 목사 이름": "pastor", "담임 목사": "pastor", "노회": "presby",
+    "배우자 이상형": "spouse", "내용": "intro", "기타": "etc"
+  };
+
   /* ── 결혼정보 상세 — 사진을 왼쪽에 크게, 사연은 오른쪽에 (2026-12-19 지시) ── */
   function renderFamilySample(r) {
     document.title = (r.etc || "결혼정보") + " · 백석총회 교회정보팀";
-    var mask = function (n) { n = String(n || "").trim(); return n ? n.charAt(0) + "○○" : "○○○"; };
+    var hk = U.famHideKey(r.no, true);
+    var H = function (k) { return U.famIsHidden(hk, k); };
+    var nm = U.famMaskName(r.writer, H("name"));
     var tel = "010-○○○○-○○○○";
     var meta = [];
-    meta.push('<span><b>' + U.esc(r.gender || "") + '</b></span>');
-    meta.push('<span class="sp"></span><span><b>' + U.esc(mask(r.writer)) + '</b> ' + U.esc(String(r.birth || "")) + '년생</span>');
-    meta.push('<span class="sp"></span><span>' + U.esc(r.region || "") + '</span>');
-    meta.push('<span class="sp"></span><span>' + U.esc(r.marital || "") + '</span>');
-    meta.push('<span class="sp"></span><span>' + U.esc(r.target || "배우자") + ' 찾음</span>');
+    if (r.gender && !H("gender")) meta.push('<span><b>' + U.esc(r.gender) + '</b></span>');
+    if (!H("name") || (!H("birth") && r.birth)) {
+      var nb = (H("name") ? "" : '<b>' + U.esc(nm) + '</b>') +
+        (H("name") || H("birth") ? "" : " ") + (H("birth") ? "" : U.esc(String(r.birth || "")) + "년생");
+      meta.push((meta.length ? '<span class="sp"></span>' : "") + '<span>' + nb + '</span>');
+    }
+    if (r.region && !H("region")) meta.push('<span class="sp"></span><span>' + U.esc(r.region) + '</span>');
+    if (r.marital && !H("marital")) meta.push('<span class="sp"></span><span>' + U.esc(r.marital) + '</span>');
+    if (!H("target")) meta.push('<span class="sp"></span><span>' + U.esc(r.target || "배우자") + ' 찾음</span>');
     var rows = [
-      ["소속 교회", r.church], ["담임 목사", r.pastor], ["노회", r.presby],
-      ["학력", r.edu], ["지역", r.region], ["혼인", r.marital],
-      ["만남 대상", r.target || "배우자"], ["진행 상태", r.state]
+      ["church", "소속 교회", r.church], ["pastor", "담임 목사", r.pastor], ["presby", "노회", r.presby],
+      ["edu", "학력", r.edu], ["region", "지역", r.region], ["marital", "혼인", r.marital],
+      ["target", "만남 대상", r.target || "배우자"], ["state", "진행 상태", r.state]
     ];
     var h = '<div class="sheet detail fd-sheet">';
     h += '<div class="fd">';
-    h += '<div class="fd-photo"><img src="' + U.esc(r.photo || "") + '" alt="' + U.esc(mask(r.writer)) + ' 사진">' +
-      '<div class="fd-badge">' + U.esc(r.state || "배우자 구함") + '</div></div>';
+    if (!H("photo")) {
+      h += '<div class="fd-photo"><img src="' + U.esc(r.photo || "") + '" alt="' + U.esc(nm) + ' 사진">' +
+        (H("state") ? "" : '<div class="fd-badge">' + U.esc(r.state || "배우자 구함") + '</div>') + '</div>';
+    } else {
+      h += '<div class="fd-photo" style="display:flex;align-items:center;justify-content:center;background:#F1EDE3;color:#8A877C;font-size:15px">사진 비공개</div>';
+    }
     h += '<div class="fd-body">';
     h += '<h1 class="fd-title">' + U.esc(r.etc || "결혼정보 등록글") + '</h1>';
-    h += '<div class="fd-meta">' + meta.join("") + '</div>';
-    h += '<dl class="fd-spec">';
-    rows.forEach(function (x) {
-      if (!x[1]) return;
-      h += '<div><dt>' + U.esc(x[0]) + '</dt><dd>' + U.esc(x[1]) + '</dd></div>';
-    });
-    h += '</dl>';
-    h += '<div class="fd-story"><h3>자기소개</h3><p>' + U.nl2br(U.esc(r.intro || "")) + '</p>';
-    if (r.spouse) h += '<h3>배우자 이상형</h3><p>' + U.nl2br(U.esc(r.spouse)) + '</p>';
+    if (meta.length) h += '<div class="fd-meta">' + meta.join("") + '</div>';
+    var spec = rows.filter(function (x) { return x[2] && !H(x[0]); });
+    if (spec.length) {
+      h += '<dl class="fd-spec">';
+      spec.forEach(function (x) {
+        h += '<div><dt>' + U.esc(x[1]) + '</dt><dd>' + U.esc(x[2]) + '</dd></div>';
+      });
+      h += '</dl>';
+    }
+    h += '<div class="fd-story">';
+    if (!H("intro")) h += '<h3>자기소개</h3><p>' + U.nl2br(U.esc(r.intro || "")) + '</p>';
+    if (r.spouse && !H("spouse")) h += '<h3>배우자 이상형</h3><p>' + U.nl2br(U.esc(r.spouse)) + '</p>';
     h += '</div>';
-    h += '<div class="fd-tel"><b>연락처</b> ' + U.esc(tel) + ' <span>1등급 회원에게만 공개됩니다.</span></div>';
+    if (!H("tel")) h += '<div class="fd-tel"><b>연락처</b> ' + U.esc(tel) + ' <span>1등급 회원에게만 공개됩니다.</span></div>';
     h += '</div></div>';
+    if (S.isAdmin()) h += famAdminPanel(hk);
     h += '<div class="foot"><a class="btn btn-navy" href="' + listFile(B.key) + '">목록으로</a></div>';
     h += '</div>';
     host.innerHTML = h;
+    bindFamAdmin(hk, function () { renderFamilySample(r); });
   }
 
   function renderMissing() {
@@ -153,6 +201,10 @@
     var close = p.docClose || (doc && doc.close) || (B.docClose || "").replace("{div}", p.div || "사역자").replace("{item}", p.title);
     var lead = p.lead || (doc && doc.lead) || "";
     var cap = (doc && doc.cap) || (key === "local" ? "* 표시는 필수 기재 항목입니다. (1~4번은 등록 시 반드시 적어야 합니다.)" : "");
+    /* 결혼정보 — 관리자 노출 설정(2026-12-28): 항목별 숨김 */
+    var isFam = key === "family";
+    var fhk = isFam ? U.famHideKey(p.no, false) : "";
+    var FH = function (k) { return isFam && U.famIsHidden(fhk, k); };
 
     var isPending = p.approved === false && p.status !== "반려";
     var isExample = p.example && !isPending;
@@ -188,8 +240,14 @@
     if (fields && fields.length) {
       h += '<table class="spec"><tbody>';
       fields.forEach(function (f) {
+        var fv = f.v;
+        if (isFam) {
+          var fk = FAM_ENTRY_KEY[f.l];
+          if (fk && FH(fk)) return;
+          if (f.l === "이름") fv = U.famMaskName(fv);
+        }
         h += '<tr' + (f.req ? ' class="req"' : "") + '><th scope="row">' + U.esc(f.l) + (f.req ? " <em>*</em>" : "") + "</th>";
-        h += "<td>" + (f.v ? U.nl2br(f.v) : '<span class="mm">미정</span>') + "</td></tr>";
+        h += "<td>" + (fv ? U.nl2br(fv) : '<span class="mm">미정</span>') + "</td></tr>";
       });
       h += "</tbody></table>";
     } else {
@@ -202,7 +260,7 @@
       h += "</tbody></table>";
     }
 
-    if (p.photoData) {
+    if (p.photoData && !FH("photo")) {
       h += '<div class="photo"><img src="' + p.photoData + '" alt="' + U.esc(p.title) + ' 사진"><div class="capx">등록한 사진입니다.</div></div>';
     } else if (doc && doc.photo) {
       h += '<div class="photo"><img src="' + doc.photo.src + '" alt=""><div class="capx">' + U.esc(doc.photo.cap || "") + "</div></div>";
@@ -230,6 +288,7 @@
       h += '<div class="files"><b>첨부파일:</b><span class="fx">등록된 첨부파일이 없습니다.</span></div>';
     }
 
+    if (isFam && S.isAdmin()) h += famAdminPanel(fhk);
     h += '<div class="foot"><a class="btn btn-navy" href="' + listFile(B.key) + '">목록으로</a>';
     if (!p.sample) {
       h += '<a class="btn btn-line sm" href="#" id="editBtn">수정</a>' +
@@ -276,5 +335,7 @@
         });
       });
     });
+
+    if (isFam && S.isAdmin()) bindFamAdmin(fhk, function () { render(p); });
   }
 })();

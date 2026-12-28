@@ -154,7 +154,55 @@
     return h;
   }
 
+  /* ── 결혼정보 관리 (2026-12-28 목사님 지시) — 사람마다 항목별 보이기·숨기기 ── */
+  function familyRows() {
+    var list = S.posts("family", { all: true });
+    if (list.length) return list.map(function (p) {
+      var f = p.f || {};
+      return {
+        no: p.no, hk: U.famHideKey(p.no, false), real: true,
+        name: p.writer || f.writer || "", sex: p.gender || f.gender || "",
+        region: p.addr || f.addr || p.region || "", photo: p.photoData || ""
+      };
+    });
+    return ((window.CI && CI.boards.family && CI.boards.family.rows) || []).map(function (r) {
+      return { no: r.no, hk: U.famHideKey(r.no, true), real: false, name: r.writer || "", sex: r.gender || "", region: r.region || "", photo: r.photo || "" };
+    });
+  }
+  function familyPanel() {
+    var rows = familyRows();
+    var sample = rows.length && rows[0].real === false;
+    var h = boardChips();
+    h += '<div class="apanel" style="margin:10px 18px 0">';
+    h += '<h4>결혼정보 — 사람별 노출 항목</h4>';
+    h += '<p>항목을 눌러 보이기·숨기기를 바꿉니다. 파란 항목은 지금 보이는 것이고 회색 항목은 숨겨진 것입니다. 바꾸면 결혼정보 목록과 상세 화면에 바로 적용됩니다.' +
+      (sample ? ' 지금은 서버에 올라온 글이 없어 화면 확인용 예시 글이 보입니다.' : '') + '</p>';
+    h += '<div style="display:flex;flex-direction:column;gap:10px">';
+    rows.forEach(function (r) {
+      var thumb = r.photo
+        ? '<img src="' + U.esc(r.photo) + '" alt="" style="width:76px;height:96px;object-fit:cover;border-radius:4px;background:#EEE">'
+        : '<div style="width:76px;height:96px;border-radius:4px;background:#EEE"></div>';
+      h += '<div style="border:1px solid #E1E8F0;border-radius:6px;padding:10px 12px;display:flex;gap:12px;align-items:flex-start">';
+      h += thumb + '<div style="flex:1;min-width:0">';
+      h += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">' +
+        '<b style="color:#14294B;font-size:15px">No. ' + U.esc(String(r.no)) + ' · ' + U.esc(r.name || "○○○") + '</b>' +
+        '<span style="font-size:12px;color:#8494A9">' + U.esc(r.sex || "") + (r.region ? " · " + U.esc(r.region) : "") + '</span>' +
+        '<a class="mini" href="item.html?b=family&no=' + encodeURIComponent(r.no) + '" target="_blank" rel="noopener" style="margin-left:auto;border:1px solid #D3DFEC;border-radius:3px;padding:4px 9px;font-size:11px;color:#41546E;text-decoration:none;font-weight:600">상세 보기</a></div>';
+      h += '<div style="display:flex;flex-wrap:wrap;gap:5px">';
+      U.FAM_FIELDS.forEach(function (f) {
+        var on = !U.famIsHidden(r.hk, f.k);
+        h += '<button type="button" class="fh-chip" data-fh="' + U.esc(r.hk + "|" + f.k) + '" style="border:1px solid ' +
+          (on ? "#BBD4EE" : "#D9DDE2") + ';border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;background:' +
+          (on ? "#EAF2FC" : "#F1F2F4") + ';color:' + (on ? "#1B3B66" : "#9AA3B0") + '">' + f.l + '</button>';
+      });
+      h += '</div></div></div>';
+    });
+    h += '</div></div>';
+    return h;
+  }
+
   function postsPanel() {
+    if (state.board === "family") return familyPanel();
     var B = window.CI.boards[state.board];
     var h = boardChips();
     var list = S.posts(state.board, { all: true });
@@ -351,6 +399,17 @@
         if (!confirm("이 게시글을 삭제할까요?")) return;
         b.disabled = true;
         S.remove(state.board, b.getAttribute("data-del")).then(render, function () { b.disabled = false; alert("삭제하지 못했습니다."); });
+      });
+    });
+    host.querySelectorAll("[data-fh]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var a = b.getAttribute("data-fh").split("|");
+        var hid = U.famIsHidden(a[0], a[1]);
+        b.disabled = true;
+        U.famSaveHide(a[0], a[1], !hid).then(render, function () {
+          b.disabled = false;
+          alert("노출 설정을 저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
+        });
       });
     });
     host.querySelectorAll("[data-st]").forEach(function (s) {

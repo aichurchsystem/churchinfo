@@ -979,6 +979,42 @@
       '</div></div>';
   }
 
+  /* ── 결혼정보 노출 항목 (2026-12-28 목사님 지시) ─────────────────
+     관리자가 결혼정보 관리·상세 화면에서 사람마다 항목별로 노출/숨김을 정합니다.
+     settings/main.familyHide = { "12": { photo:1, church:1 }, "s5": { ... } } — 성 1이면 그 항목을 숨김.
+     서버에 올라온 글은 번호("12"), 화면 확인용 예시 글은 "s" + 번호("s12"). */
+  var FAM_FIELDS = [
+    { k: "photo", l: "사진" }, { k: "gender", l: "성별" }, { k: "name", l: "이름" },
+    { k: "birth", l: "생년월일" }, { k: "region", l: "지역" }, { k: "marital", l: "혼인" },
+    { k: "target", l: "만남 대상" }, { k: "state", l: "진행 상태" },
+    { k: "church", l: "소속 교회" }, { k: "pastor", l: "담임 목사" }, { k: "presby", l: "노회" },
+    { k: "edu", l: "학력" }, { k: "intro", l: "자기소개" }, { k: "spouse", l: "배우자 이상형" },
+    { k: "tel", l: "연락처" }, { k: "etc", l: "기타" }
+  ];
+  function famHideKey(no, isSample) { return (isSample ? "s" : "") + String(no); }
+  function famHideAll() {
+    var st = Store.settings() || {};
+    return (st.familyHide && typeof st.familyHide === "object") ? st.familyHide : {};
+  }
+  function famHideMap(key) {
+    var h = famHideAll()[String(key)];
+    return (h && typeof h === "object") ? h : {};
+  }
+  function famIsHidden(key, k) { return !!famHideMap(key)[k]; }
+  function famSaveHide(key, k, hide) {
+    var src = famHideAll(), all = {};
+    Object.keys(src).forEach(function (n) { all[n] = Object.assign({}, src[n]); });
+    var cur = all[String(key)] || {};
+    if (hide) cur[k] = 1; else delete cur[k];
+    if (Object.keys(cur).length) all[String(key)] = cur; else delete all[String(key)];
+    return Store.setSettings({ familyHide: all });
+  }
+  function famMaskName(v, hide) {
+    var n = String(v || "").trim();
+    if (!n || hide) return "○○○";
+    return n.charAt(0) + "○○";
+  }
+
   /* 게시판 주소(next=)로 되돌아갈 수 있는 페이지만 허용합니다. */
   var NEXT_OK = /^(recruit|support|building|market|mou|local|family|item|write)\.html(\?[^#]*)?$/;
   function safeNext(v, dft) {
@@ -988,5 +1024,7 @@
 
   window.CIUI = { Store: Store, qs: qs, esc: esc, nl2br: nl2br, badge: badge, today: today, hash: hash,
     loginGateHtml: loginGateHtml, familyGateHtml: familyGateHtml, safeNext: safeNext,
-    GRADES: GRADES, GRADE_DEFAULT: GRADE_DEFAULT, GRADE_FAMILY: GRADE_FAMILY, normGrade: normGrade };
+    GRADES: GRADES, GRADE_DEFAULT: GRADE_DEFAULT, GRADE_FAMILY: GRADE_FAMILY, normGrade: normGrade,
+    FAM_FIELDS: FAM_FIELDS, famHideKey: famHideKey, famHideAll: famHideAll, famHideMap: famHideMap,
+    famIsHidden: famIsHidden, famSaveHide: famSaveHide, famMaskName: famMaskName };
 })();
