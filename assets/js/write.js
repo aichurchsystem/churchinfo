@@ -8,29 +8,38 @@
   var host = document.getElementById("form");
   if (!B || !host) return;
 
-  /* 2026-12-18 확정 → 2026-12-26 지시로 변경: 결혼정보 ‘등록’은 관리자가 승인한 회원만.
-     ▸ 비로그인 → join.html?next=write.html?b=family
-     ▸ 로그인했으나 승인 전·반려 → ‘관리자 승인 후 등록하실 수 있습니다’ 안내
-     ▸ 전체 관리자·마스터 열쇠로 들어온 관리자는 그대로 통과. 다른 게시판은 예전처럼 누구나. */
+  /* 2026-12-28 목사님 지시: 글쓰기(write.html)는 7개 게시판 모두 로그인해야 열립니다(등급 무관).
+     ▸ 비로그인 → 「홈페이지 로그인을 하셔야 됩니다」 안내 + 로그인·회원가입 버튼
+     ▸ 결혼정보(family) → 관리자 또는 1등급 회원만. 2등급이면 등급 안내.
+     ▸ 관리자(Church/1004·pjy323·마스터 열쇠)는 등급과 무관하게 통과. */
   var editing = !!no;
   var opened = false;
   var familyGate = (B.key === "family" && !editing);
 
-  function goJoin() {
-    location.replace("join.html?next=" + encodeURIComponent("write.html?b=" + key));
+  function blocked() {
+    if (!S.isLoggedIn()) return "login";
+    if (B.key === "family" && !S.isFamilyAllowed()) return "family";
+    return "";
   }
-  function showWait(st) {
-    host.innerHTML = U.waitingHtml(st, "관리자 승인 후 등록하실 수 있습니다");
-    S.watchMember(function (st2) { if (st2 === "승인") { opened = false; startWrite(); } });
+  function curNext() {
+    return (location.pathname.split("/").pop() || "write.html") + location.search;
   }
-  function gateApproved(cb) {
-    host.innerHTML = '<p class="notice-line" style="margin:0;padding:18px"><i class="ii">i</i>회원 승인 상태를 확인하는 중입니다…</p>';
-    S.load({}).then(function () { return S.refreshMember(); }).then(function (st) {
-      if (S.isAdmin() || st === "승인") cb(); else showWait(st);
-    }, function () {
-      if (S.isAdmin() || S.isApproved()) cb(); else showWait(S.memberStatus());
-    });
+  function showGate(b) {
+    host.innerHTML = b === "family" ? U.familyGateHtml() : U.loginGateHtml(curNext());
   }
+  function begin() {
+    if (opened) return;
+    var b = blocked();
+    if (b) { showGate(b); return; }
+    startWrite();
+  }
+  var watchStarted = false;
+  function afterBoot() {
+    if (!watchStarted) { watchStarted = true; try { S.watchMember(function () { begin(); }); } catch (e) {} }
+    begin();
+  }
+  S.load({}).then(afterBoot, afterBoot);
+  S.on(begin);
 
   function startWrite() {
     if (opened) return;
@@ -52,19 +61,6 @@
     }, function () {
       host.innerHTML = '<p class="notfound">글을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</p>';
     });
-  }
-
-  if (familyGate) {
-    var fa = S.auth();
-    if (fa && (fa.admin || S.isAdmin())) startWrite();
-    else if (fa) gateApproved(startWrite);
-    else S.load({}).then(function () {
-      if (S.isAdmin()) startWrite();
-      else if (S.auth()) gateApproved(startWrite);
-      else goJoin();
-    }, function () { goJoin(); });
-  } else {
-    startWrite();
   }
 
   function start(post) {
@@ -89,7 +85,7 @@
     if (pl) pl.textContent = editing
       ? "작성한 내용을 고친 뒤 저장해 주세요. 고친 글은 다시 관리자 확인을 거쳐 게시됩니다."
       : (familyWrite
-        ? "관리자 승인을 받은 회원만 등록하실 수 있습니다. 아래 항목을 적어 등록해 주시면 관리자 확인 후 게시됩니다. 이름·연락처·사진 등 개인 정보는 목록에 보이지 않고, 승인된 회원만 상세에서 볼 수 있습니다."
+        ? "1등급 회원만 등록하실 수 있습니다. 아래 항목을 적어 등록해 주시면 관리자 확인 후 게시됩니다. 이름·연락처·사진 등 개인 정보는 목록에 보이지 않고, 1등급 회원만 상세에서 볼 수 있습니다."
         : "한글 문서처럼 제목과 본문을 적고, 필요한 경우 파일을 첨부하는 단순한 형식입니다." + (S.settings().approvalOn ? " 등록한 글은 관리자 확인 후에 게시됩니다." : ""));
 
     function val(f) {
@@ -151,7 +147,7 @@
     sts.forEach(function (s) { h += '<option' + (post && post.status === s ? " selected" : "") + ">" + s + "</option>"; });
     h += "</select>" + (editing ? "" : '<span class="hint">관리자 확인 전에는 ‘승인대기’로 접수됩니다.</span>') + "</div></div>";
     h += '<div class="frow"><label>안내 확인</label><div class="ctl"><label class="check"><input type="checkbox" id="f_agree"> 게시되는 내용에 개인정보(연락처 등)가 포함될 수 있음을 확인했습니다.</label>' +
-      '<span class="hint">결혼정보 게시판은 회원 승인 후에만 열람할 수 있습니다.</span></div></div>';
+      '<span class="hint">결혼정보 게시판은 1등급 회원만 열람할 수 있습니다.</span></div></div>';
     h += "</div></div>";
 
     h += '<div class="fsubmit"><a class="btn btn-line" href="' + (editing ? "item.html?b=" + key + "&no=" + no : listFile(B.key)) + '">취소</a><span class="sp"></span>' +
@@ -198,9 +194,9 @@
 
     host.querySelector("#writeForm").addEventListener("submit", function (e) {
       e.preventDefault();
-      /* 결혼정보 등록은 승인 회원만 — 화면을 거쳐 제출해도 다시 막습니다. */
-      if (familyGate && !S.isAdmin() && !S.isApproved()) {
-        alert("결혼정보 등록은 관리자 승인을 받은 회원만 하실 수 있습니다.");
+      /* 결혼정보 등록은 1등급 회원만 — 화면을 거쳐 제출해도 다시 막습니다. */
+      if (familyGate && !S.canFamilyWrite()) {
+        alert("결혼정보 등록은 1등급 회원만 하실 수 있습니다.");
         return;
       }
       var missing = [];
@@ -293,14 +289,14 @@
         }, fail);
       } else {
         var gateJob = familyGate
-          ? S.load({}).then(function () { return S.refreshMember(); }).then(function (st) {
-              return (S.isAdmin() || st === "승인") ? true : false;
-            }, function () { return (S.isAdmin() || S.isApproved()) ? true : false; })
+          ? S.load({}).then(function () { return S.refreshMember(); }).then(function () {
+              return S.canFamilyWrite();
+            }, function () { return S.canFamilyWrite(); })
           : Promise.resolve(true);
         gateJob.then(function (allowed) {
           if (!allowed) {
             busy(false);
-            alert("결혼정보 등록은 관리자 승인을 받은 회원만 하실 수 있습니다.");
+            alert("결혼정보 등록은 1등급 회원만 하실 수 있습니다.");
             return null;
           }
           return pwJob.then(function (h2) {

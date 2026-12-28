@@ -1,7 +1,8 @@
-/* 결혼정보 — 회원가입·로그인 한 화면 (탭)
-   ▸ 「결혼정보」를 누르면 이 화면이 회원가입 탭부터 열립니다.
+/* 회원가입·로그인 한 화면 (탭)
+   ▸ 2026-12-28: 로그인해야 게시판이 열립니다. 가입하면 자동으로 2등급 회원이 됩니다.
+     결혼정보 게시판은 관리자가 1등급을 부여한 회원만 보실 수 있습니다.
    ▸ 위쪽 탭으로 로그인 화면을 바로 열 수 있습니다. (?tab=login)
-   ▸ 나머지 메뉴는 로그인 없이 누구나 볼 수 있습니다. */
+   ▸ 홈·정책 화면은 로그인 없이 볼 수 있습니다. */
 (function () {
   "use strict";
   var U = window.CIUI, S = U.Store;
@@ -11,9 +12,7 @@
   var TEL = "010-9971-5004";
 
   function nextUrl() {
-    var next = U.qs("next") || "family.html";
-    if (next.indexOf("family.html") < 0 && next.indexOf("item.html") < 0 && next.indexOf("write.html") < 0) next = "family.html";
-    return next;
+    return U.safeNext(U.qs("next"), "market.html");
   }
 
   function field(id, label, opts) {
@@ -54,29 +53,32 @@
       var st = S.memberStatus();
       shown = st;
       var who = U.esc(a.name || a.id || "");
+      var gr = S.memberGrade();
+      var fam = S.isFamilyAllowed();
+      shown = st + "|" + gr;
       var logoutBtn = '<button class="btn btn-line wide" type="button" id="authLogout" style="margin-top:8px">로그아웃</button>';
-      if (st === "승인") {
-        box.innerHTML =
-          '<h1>이미 회원으로 로그인되어 있습니다</h1>' +
-          '<p class="lead">' + who + '님으로 로그인되어 있습니다.<br>' +
-            '결혼정보 게시판으로 바로 이동하실 수 있습니다.</p>' +
-          '<a class="btn btn-navy wide" href="' + U.esc(nextUrl()) + '">결혼정보 게시판으로</a>' + logoutBtn +
-          '<a class="backlink" href="index.html">처음 화면으로</a>';
-      } else if (st === "반려") {
+      if (st === "반려") {
         box.innerHTML =
           '<div class="apprbar no"><b>가입 신청이 반려되었습니다.</b> 교회정보팀(' + TEL + ')으로 문의해 주세요.</div>' +
           '<h1>가입 신청이 반려되었습니다</h1>' +
           '<p class="lead">' + who + '님의 가입 신청이 반려되었습니다.<br>궁금하신 점은 교회정보팀(' + TEL + ')으로 연락해 주세요.</p>' +
           logoutBtn + '<a class="backlink" href="index.html">처음 화면으로</a>';
-      } else {
-        /* 가입 즉시 로그인은 되지만, 결혼정보는 관리자 승인 후에 열립니다. */
+      } else if (fam) {
+        /* 관리자 또는 1등급 회원 — 결혼정보 게시판까지 열립니다. */
         box.innerHTML =
-          '<div class="apprbar"><b>관리자 승인 대기 중</b> 가입이 접수되었습니다. 관리자 승인 후 상세를 열람하실 수 있습니다. 승인되면 이 화면이 저절로 바뀝니다.</div>' +
-          '<h1>가입이 접수되었습니다</h1>' +
-          '<p class="lead">' + who + '님, 가입과 동시에 로그인되었습니다.<br>' +
-            '결혼정보 목록은 누구나 보실 수 있으며, 상세 열람은 관리자 승인 후에 열립니다.<br>' +
-            '승인되면 다시 로그인하지 않으셔도 자동으로 열립니다.<br>문의: 교회정보팀(' + TEL + ')</p>' +
+          '<h1>이미 회원으로 로그인되어 있습니다</h1>' +
+          '<p class="lead">' + who + '님(' + U.esc(gr) + ')으로 로그인되어 있습니다.<br>' +
+            '결혼정보 게시판을 보시고 글을 등록하실 수 있습니다.</p>' +
           '<a class="btn btn-navy wide" href="' + U.esc(nextUrl()) + '">결혼정보 게시판으로</a>' + logoutBtn +
+          '<a class="backlink" href="index.html">처음 화면으로</a>';
+      } else {
+        /* 2등급 회원 — 일반 게시판 6곳만. 결혼정보는 관리자가 1등급을 부여하면 열립니다. */
+        box.innerHTML =
+          '<div class="apprbar"><b>' + U.esc(gr) + ' 회원입니다</b> 결혼정보 게시판은 관리자가 1등급을 부여한 회원만 보실 수 있습니다. 등급 부여는 교회정보팀(' + TEL + ')으로 문의해 주세요.</div>' +
+          '<h1>' + who + '님, 로그인되어 있습니다</h1>' +
+          '<p class="lead">지금은 ' + U.esc(gr) + ' 회원으로 일반 게시판 6곳을 보시고 글을 쓰실 수 있습니다.<br>' +
+            '결혼정보 게시판은 관리자가 1등급을 부여하면 다시 로그인하지 않으셔도 바로 열립니다.</p>' +
+          '<a class="btn btn-navy wide" href="market.html">교회정보 게시판으로</a>' + logoutBtn +
           '<a class="backlink" href="index.html">처음 화면으로</a>';
       }
       var lo = document.getElementById("authLogout");
@@ -87,7 +89,7 @@
     };
     drawSigned();
     /* 관리자가 승인하면 다시 로그인하지 않아도 화면이 바뀌도록 회원 문서를 지켜봅니다. */
-    var onChange = function () { if (S.memberStatus() !== shown) drawSigned(); };
+    var onChange = function () { if (S.memberStatus() + "|" + S.memberGrade() !== shown) drawSigned(); };
     S.load({}).then(function () { return S.refreshMember(); }).then(function () {
       onChange();
       S.watchMember(onChange);
@@ -107,8 +109,8 @@
 
   var joinHtml =
     '<section class="authpane" id="paneJoin" role="tabpanel" aria-labelledby="tabJoin" data-pane="join">' +
-      '<p class="lead">결혼정보 목록은 누구나 보실 수 있습니다.<br>' +
-        "가입하시면 바로 로그인되며, 상세 열람과 등록은 담당자 승인 후에 열립니다.</p>" +
+      '<p class="lead">가입하시면 바로 <b>2등급</b> 회원이 되어 로그인되고, 일반 게시판 6곳을 보시고 글을 쓰실 수 있습니다.<br>' +
+        "결혼정보 게시판은 관리자가 1등급을 부여한 회원만 이용하실 수 있습니다.</p>" +
       '<form id="joinForm" novalidate>' +
         field("j_name", "성명", { req: 1, autocomplete: "name" }) +
         field("j_church", "교회·단체명", { req: 1, placeholder: "예) ○○교회" }) +
@@ -143,12 +145,12 @@
       '<div id="joinDone" hidden>' +
         '<div class="donebox">' +
           '<span class="ic">✓</span>' +
-          '<span class="bdg gold" data-status-badge>관리자 승인 대기 중</span>' +
+          '<span class="bdg navy" data-status-badge>2등급 회원</span>' +
           "<h2 data-done-title>가입이 접수되었습니다</h2>" +
-          "<p><b data-name></b>님, 가입과 동시에 로그인되었습니다.<br>" +
+          "<p><b data-name></b>님, 가입과 동시에 로그인되었습니다. 회원 등급은 <b>2등급</b>입니다.<br>" +
             '아이디 <b data-id></b><br>' +
-            '<span data-done-msg>결혼정보 목록은 누구나 보실 수 있습니다. 상세 열람은 관리자 승인 후에 가능하며, 승인되면 다시 로그인하지 않으셔도 이 화면에서 바로 열립니다.</span></p>' +
-          '<a class="btn btn-navy" href="family.html" data-next-link>결혼정보 게시판으로</a>' +
+            '<span data-done-msg>일반 게시판 6곳은 지금 바로 보시고 글을 쓰실 수 있습니다. 결혼정보 게시판은 관리자가 1등급을 부여하면 열립니다.</span></p>' +
+          '<a class="btn btn-navy" href="market.html" data-next-link>교회정보 게시판으로</a>' +
           '<a class="btn btn-line" href="index.html">처음 화면으로</a>' +
         "</div>" +
       "</div>" +
@@ -156,7 +158,7 @@
 
   var loginHtml =
     '<section class="authpane" id="paneLogin" role="tabpanel" aria-labelledby="tabLogin" data-pane="login" hidden>' +
-      '<p class="lead">가입하신 아이디와 비밀번호로 로그인해 주세요. 승인 전에는 ‘관리자 승인 대기 중’으로 안내됩니다.</p>' +
+      '<p class="lead">가입하신 아이디와 비밀번호로 로그인해 주세요. 회원가입 시 자동으로 2등급이 됩니다.</p>' +
       '<form id="loginForm" novalidate>' +
         '<div class="lrow"><label for="loginId">아이디</label>' +
           '<input id="loginId" type="text" placeholder="아이디를 입력하세요" autocomplete="username"></div>' +

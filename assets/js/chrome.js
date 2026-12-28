@@ -37,7 +37,9 @@
     }
     var auth = window.CIUI.Store.auth();
     if (auth) {
-      util.innerHTML = '<span class="who"><b>' + U.esc(auth.name) + "</b>님</span>" +
+      var g = window.CIUI.Store.memberGrade();
+      util.innerHTML = '<span class="who"><b>' + U.esc(auth.name) + "</b>님" +
+        (g && g !== "관리자" ? ' <em class="grd">' + U.esc(g) + "</em>" : "") + "</span>" +
         '<span class="sp">|</span><a href="family-login.html" data-logout="1" data-logout-to="index.html">로그아웃</a>';
     } else {
       util.innerHTML = '<a href="join.html?tab=login" data-util="login">로그인</a><span class="sp">|</span>' +

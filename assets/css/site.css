@@ -863,3 +863,20 @@ input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
   .fd-title{font-size:22px;text-align:center}
   .fd-meta{justify-content:center}
 }
+
+/* ── 게시판 로그인·등급 잠금 안내 (2026-12-28) ── */
+.bn-util .grd{font-style:normal;font-size:11.5px;font-weight:800;opacity:.82;margin-left:2px;letter-spacing:0}
+.gatebox{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:360px;padding:46px 18px 42px}
+.gatebox .gate-ic{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#EEF4FB;border:1px solid #D5E2F1;margin:0 0 18px}
+.gatebox .gate-ic svg{width:28px;height:28px;fill:none;stroke:#1B4C8C;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gatebox h2{font-size:23px;font-weight:800;color:#14243F;letter-spacing:-.04em;margin:0 0 12px;line-height:1.4;word-break:keep-all}
+.gatebox p{font-size:16px;line-height:1.85;color:#5D6E86;margin:0 0 22px;max-width:560px}
+.gatebox p b{color:var(--navy)}
+.gatebox .gate-acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.gatebox .gate-acts .btn{height:46px;padding:0 30px;font-size:16.5px;border-radius:6px}
+@media (max-width:760px){
+  .gatebox{min-height:300px;padding:34px 4px 30px}
+  .gatebox h2{font-size:19px}
+  .gatebox .gate-acts{width:100%}
+  .gatebox .gate-acts .btn{flex:1 1 140px;padding:0 16px}
+}

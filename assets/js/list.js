@@ -10,8 +10,9 @@
   var PAGE = 6;
   var state = { page: 1, div: "", region: "", presby: "", q: "" };
 
-  /* 결혼정보 목록은 누구나 볼 수 있습니다 (제목·분류·등록일만; 본문·연락처는 목록에 나오지 않음).
-     상세(item.html?b=family)를 열 때 회원가입·로그인과 관리자 승인을 확인합니다. */
+  /* 2026-12-28 목사님 지시: 7개 게시판 목록·상세·글쓰기 모두 로그인해야 열립니다(등급 무관).
+     · 비로그인 → 목록을 그리지 않고 「홈페이지 로그인을 하셔야 됩니다」 안내(로그인·회원가입 버튼).
+     · 결혼정보(family)는 관리자가 1등급을 부여한 회원만 열립니다. 2등급 회원에게는 등급 안내를 보입니다. */
 
   var noticeTextAll = {
     ministry: "아래 글 중 ‘예시’ 표시가 있는 글은 화면 확인용이며 실제 등록 자료가 아닙니다.",
@@ -48,7 +49,7 @@
       h += '<span class="sp"></span><a class="btn btn-navy" href="admin.html#mou">기업 정보 관리</a>';
     } else {
       var cls = B.key === "local" ? "btn-navy" : (B.group === "family" ? "btn-navy" : "btn-yellow");
-      /* 2026-12-26 지시: 결혼정보 ‘등록’은 관리자가 승인한 회원만 — 승인 전에는 회원가입으로 보냅니다. */
+      /* 2026-12-28: 결혼정보 ‘등록’은 1등급 회원만 — 2등급이면 write.html 에서 등급 안내로 막습니다. */
       var wHref = B.key === "family" ? famWriteHref() : "write.html?b=" + B.key;
       h += '<span class="sp"></span><a class="btn ' + cls + '" href="' + wHref + '">' + B.writeLabel + "</a>";
     }
@@ -59,7 +60,7 @@
   function headBlock() {
     noticeText = hasExample() ? noticeTextAll : "";
     if (B.key === "family") {
-      var famNote = "목록은 누구나 보실 수 있습니다. 글 제목을 누르면 상세로 이어지며, 상세 열람과 등록은 회원가입·로그인 후 관리자 승인을 받으신 회원에게 열립니다. 등록한 글은 관리자 확인 후 게시됩니다.";
+      var famNote = "결혼정보 게시판은 관리자가 1등급을 부여한 회원만 보실 수 있습니다. 1등급 회원은 글을 등록하실 수 있으며, 등록한 글은 관리자 확인 후 게시됩니다.";
       return '<div class="listhead fam"><div><h2><span class="bar"></span>결혼정보 게시판</h2></div>' +
         '<p class="notice-line"><i class="ii">i</i>' + famNote + "</p></div>" + toolbar();
     }
@@ -164,21 +165,18 @@
     if (v === "데이트 중" || v === "대화 중") return "s2";
     return "s1";
   }
-  /* 2026-12-22 목사님 지시: 목록은 누구나, 상세는 회원 로그인·승인 뒤에만.
-     로그인하지 않은 상태에서 상세보기를 누르면 상세 대신 회원가입 화면으로 보냅니다. */
+  /* 2026-12-28: 결혼정보 상세·등록은 관리자가 1등급을 부여한 회원만(목록 자체도 1등급만 보입니다). */
   function famDetailHref(no) {
     var url = "item.html?b=family&no=" + encodeURIComponent(no);
     var ok = false;
-    try { ok = !!(S && S.isApproved && S.isApproved()); } catch (e) { ok = false; }
-    if (!ok && S && S.auth && S.auth()) ok = false;
-    return ok ? url : "join.html?next=" + encodeURIComponent(url);
+    try { ok = !!(S && S.isFamilyAllowed && S.isFamilyAllowed()); } catch (e) { ok = false; }
+    return ok ? url : "family.html";
   }
-  /* 2026-12-26: 결혼정보 등록도 승인 회원만 — 목록의 ‘등록’ 단추가 승인 전에는 회원가입으로 가게 합니다. */
   function famWriteHref() {
     var url = "write.html?b=family";
     var ok = false;
-    try { ok = !!(S && S.isApproved && S.isApproved()); } catch (e) { ok = false; }
-    return ok ? url : "join.html?next=" + encodeURIComponent(url);
+    try { ok = !!(S && S.canFamilyWrite && S.canFamilyWrite()); } catch (e) { ok = false; }
+    return ok ? url : url; /* 2등급이면 write.html 이 등급 안내로 막습니다 */
   }
 
   function famRowHtml(p) {
@@ -215,7 +213,7 @@
     if (!slice.length) h += '<p class="fl-note">아직 등록된 글이 없습니다.</p>';
     else slice.forEach(function (p) { h += famRowHtml(p); });
     h += '</div>';
-    h += '<p class="fl-note">사진·성별·이름(성)·지역·혼인·대상·상태만 공개되며, 연락처와 상세 내용은 승인된 회원만 볼 수 있습니다. 등록도 승인된 회원만 하실 수 있습니다.</p>';
+    h += '<p class="fl-note">사진·성별·이름(성)·지역·혼인·대상·상태만 공개되며, 연락처와 상세 내용은 1등급 회원만 볼 수 있습니다. 등록도 1등급 회원만 하실 수 있습니다.</p>';
     h += '<div class="listfoot"><span class="cnt">전체 <b>' + all.length + '</b>건</span>';
     if (pages > 1) {
       h += '<div class="pager">';
@@ -294,8 +292,38 @@
   function doSearch(v) { state.q = (v || "").trim(); state.page = 1; render(); }
 
   root.innerHTML = '<p class="notice-line"><i class="ii">i</i>게시판을 불러오는 중입니다…</p>';
-  var loadedOnce = false;
-  S.load({ board: key, notices: true }).then(function () { loadedOnce = true; render(); });
-  S.on(function () { if (loadedOnce) render(); });
-  window.addEventListener("storage", function () { render(); });
+
+  /* ── 잠금 (2026-12-28) ───────────────────────────────────────────
+     ▸ 7개 게시판 모두 로그인해야 열립니다(등급 무관, 관리자 포함).
+     ▸ 결혼정보(family)는 관리자 또는 1등급 회원만 열립니다. */
+  var loadedOnce = false, gateShown = null;
+  function blocked() {
+    if (!S.isLoggedIn()) return "login";
+    if (key === "family" && !S.isFamilyAllowed()) return "family";
+    return "";
+  }
+  function curNext() {
+    return (location.pathname.split("/").pop() || listFile(key)) + location.search;
+  }
+  function renderGate(b) {
+    root.innerHTML = b === "family" ? U.familyGateHtml() : U.loginGateHtml(curNext());
+  }
+  function refresh() {
+    var b = blocked();
+    if (b) { gateShown = b; renderGate(b); return; }
+    var cameFromGate = !!gateShown; gateShown = null;
+    if (loadedOnce && !cameFromGate) { render(); return; }
+    S.load({ board: key, notices: true }).then(function () { loadedOnce = true; render(); });
+  }
+  var watchStarted = false;
+  function afterBoot() {
+    if (!watchStarted) {
+      watchStarted = true;
+      try { S.watchMember(function () { /* 등급이 바뀌면 S.on(refresh)로 화면이 바뀝니다 */ }); } catch (e) {}
+    }
+    refresh();
+  }
+  S.load({}).then(afterBoot, afterBoot);
+  S.on(refresh);
+  window.addEventListener("storage", function () { refresh(); });
 })();

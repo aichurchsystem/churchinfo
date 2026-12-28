@@ -8,10 +8,7 @@
   var host = document.getElementById("detail");
   if (!B || !host) return;
 
-  function goJoin() {
-    location.replace("join.html?next=" + encodeURIComponent("item.html?b=" + key + "&no=" + no));
-  }
-
+  /* 비로그인 상세는 잠금 안내 화면으로 보냅니다(2026-12-28: 안내 + 로그인·회원가입 버튼). */
   function listFile(b) {
     return {
       recruit: "recruit.html", support: "support.html", building: "building.html",
@@ -44,27 +41,7 @@
     }, function () { renderMissing(); });
   }
 
-  /* 승인 전에는 결혼정보 상세가 열리지 않고 ‘관리자 승인 대기’ 안내를 보여 줍니다.
-     관리자가 승인하면 다시 로그인하지 않아도 이 글이 바로 열립니다. */
-  function waitForApproval() {
-    host.innerHTML = '<div class="sheet"><p class="notice-line" style="margin:0;padding:18px"><i class="ii">i</i>회원 승인 상태를 확인하는 중입니다…</p></div>';
-    function watch() {
-      S.watchMember(function (st) {
-        if (st === "승인") startItem();
-        else host.innerHTML = '<div class="sheet">' + U.waitingHtml(st) + '</div>';
-      });
-    }
-    S.load({}).then(function () { return S.refreshMember(); }).then(function (st) {
-      if (st === "승인") { startItem(); return; }
-      host.innerHTML = '<div class="sheet">' + U.waitingHtml(st) + '</div>';
-      watch();
-    }, function () { host.innerHTML = '<div class="sheet">' + U.waitingHtml(S.memberStatus()) + '</div>'; watch(); });
-  }
-
-  /* 결혼정보(잠긴 게시판) 상세 — 회원가입·로그인과 관리자 승인을 확인합니다.
-     ▸ 전체 관리자(관리자 화면에서 로그인한 세션 포함)는 승인 절차 없이 바로 엽니다.
-     ▸ 승인 전 회원에게는 ‘관리자 승인 대기’ 안내를 보여 주고, 승인되면 자동으로 엽니다. */
-  /* 시연·화면 확인용 예시 글(sample)은 회원 승인 없이도 상세를 보여 줍니다. */
+  /* 시연·화면 확인용 예시 글(sample) — 2026-12-28부터는 1등급 회원·관리자만 열립니다. */
   function sampleRow() {
     var rows = (window.CI && CI.boards && CI.boards[key] && CI.boards[key].rows) || [];
     for (var i = 0; i < rows.length; i++) {
@@ -88,36 +65,39 @@
         { l: "진행 상태", v: r.state || "배우자 구함" },
         { l: "한 줄 소개", v: r.etc || "" },
         { l: "자기소개", v: r.intro || "" },
-        { l: "연락처", v: "010-○○○○-○○○○ (관리자 승인 회원에게 공개됩니다)" }
+        { l: "연락처", v: "010-○○○○-○○○○ (1등급 회원에게 공개됩니다)" }
       ]
     };
   }
-  /* 2026-12-22 목사님 지시: 목록은 아무나 보되, 상세보기는 예시 글이라도 회원가입·로그인이 있어야 열린다. */
-  /* 2026-12-26: 세션에 적힌 ‘승인’이 오래된 값(관리자가 승인을 취소한 뒤)일 수 있으므로
-     서버의 회원 문서를 다시 읽어 본 뒤에만 엽니다. 승인 전·미승인이면 승인 대기 안내로 막습니다. */
-  function verifyAndOpen() {
-    host.innerHTML = '<div class="sheet"><p class="notice-line" style="margin:0;padding:18px"><i class="ii">i</i>회원 승인 상태를 확인하는 중입니다…</p></div>';
-    S.load({}).then(function () { return S.refreshMember(); }).then(function (st) {
-      if (S.isAdmin() || st === "승인") startItem();
-      else waitForApproval();
-    }, function () {
-      if (S.isAdmin() || S.isApproved()) startItem();
-      else waitForApproval();
-    });
+  /* ── 상세 잠금 (2026-12-28) ───────────────────────────────────────
+     ▸ 7개 게시판 상세 모두 로그인해야 열립니다(등급 무관).
+     ▸ 비로그인 → 「홈페이지 로그인을 하셔야 됩니다」 안내 + 로그인·회원가입 버튼.
+     ▸ 결혼정보(family)는 관리자 또는 1등급 회원만 — 2등급에게는 등급 안내.
+     ▸ 관리자가 1등급을 부여하면 다시 로그인하지 않아도 이 화면이 바로 열립니다. */
+  function blocked() {
+    if (!S.isLoggedIn()) return "login";
+    if (key === "family" && !S.isFamilyAllowed()) return "family";
+    return "";
   }
+  function curNext() {
+    return (location.pathname.split("/").pop() || "item.html") + location.search;
+  }
+  function begin() {
+    var b = blocked();
+    if (b) {
+      host.innerHTML = '<div class="sheet">' + (b === "family" ? U.familyGateHtml() : U.loginGateHtml(curNext())) + '</div>';
+      return;
+    }
+    startItem();
+  }
+  var watchStarted = false;
+  function afterBoot() {
+    if (!watchStarted) { watchStarted = true; try { S.watchMember(function () { begin(); }); } catch (e) {} }
+    begin();
+  }
+  S.load({}).then(afterBoot, afterBoot);
+  S.on(begin);
 
-  if (B.locked) {
-    var signedMember = S.auth();
-    if (signedMember && (signedMember.admin || S.isAdmin())) { startItem(); return; }
-    if (signedMember) { verifyAndOpen(); return; }
-    /* 로그인 기록이 없어도 관리자 화면에서 로그인해 둔 관리자 세션일 수 있으므로 연결 상태를 먼저 확인합니다. */
-    S.load({}).then(function () {
-      if (S.isAdmin()) { startItem(); return; }
-      if (S.auth()) verifyAndOpen(); else goJoin();
-    }, function () { goJoin(); });
-    return;
-  }
-  startItem();
 
   /* ── 결혼정보 상세 — 사진을 왼쪽에 크게, 사연은 오른쪽에 (2026-12-19 지시) ── */
   function renderFamilySample(r) {
@@ -151,7 +131,7 @@
     h += '<div class="fd-story"><h3>자기소개</h3><p>' + U.nl2br(U.esc(r.intro || "")) + '</p>';
     if (r.spouse) h += '<h3>배우자 이상형</h3><p>' + U.nl2br(U.esc(r.spouse)) + '</p>';
     h += '</div>';
-    h += '<div class="fd-tel"><b>연락처</b> ' + U.esc(tel) + ' <span>관리자 승인을 받은 회원에게만 공개됩니다.</span></div>';
+    h += '<div class="fd-tel"><b>연락처</b> ' + U.esc(tel) + ' <span>1등급 회원에게만 공개됩니다.</span></div>';
     h += '</div></div>';
     h += '<div class="foot"><a class="btn btn-navy" href="' + listFile(B.key) + '">목록으로</a></div>';
     h += '</div>';

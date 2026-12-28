@@ -46,7 +46,12 @@
 
   var SKIP = { family: 1 };   // 회원 전용 게시판은 첫 화면에 노출하지 않음
 
-  S.load({ all: true }).then(function () { draw(); }, function () { sec.hidden = true; });
+  /* 2026-12-28: 게시판 글은 로그인 회원만 읽을 수 있어(보안 규칙), 로그인하지 않았으면 최신 소식을 그리지 않습니다. */
+  function run() {
+    if (!S.isLoggedIn()) { sec.hidden = true; return; }
+    S.load({ all: true }).then(function () { draw(); }, function () { sec.hidden = true; });
+  }
+  S.load({}).then(run, run);
 
   function draw() {
     var boards = window.CI.boards || {}, out = [];

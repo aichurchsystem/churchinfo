@@ -100,7 +100,7 @@
     h += "</div>";
 
     h += '<div class="abar">';
-    [["pending", "게시글 승인"], ["posts", "게시글 관리"], ["members", "회원 승인"], ["notices", "공지 관리"],
+    [["pending", "게시글 승인"], ["posts", "게시글 관리"], ["members", "회원 관리"], ["notices", "공지 관리"],
      ["mou", "MOU 연결 주소"], ["cats", "분류·운영 설정"], ["data", "자료 교체 목록"], ["backup", "백업·복구"]].forEach(function (t) {
       h += '<button class="atab' + (state.tab === t[0] ? " on" : "") + '" data-tab="' + t[0] + '">' + t[1] +
         (t[0] === "pending" && c.pend ? '<i class="n">' + c.pend + "</i>" : "") +
@@ -181,10 +181,10 @@
   function membersPanel() {
     var arr = S.members();
     var h = '<div class="apanels one"><div class="apanel">';
-    h += "<h4>회원 승인</h4><p>결혼정보 게시판은 승인된 회원에게만 열립니다(상세 열람·등록). 승인하면 그 아이디로 로그인할 수 있고, 승인을 취소하면 바로 다시 막힙니다.</p>";
+    h += "<h4>회원 등급·관리</h4><p>회원 등급은 <b>1등급·2등급</b> 두 단계입니다. 회원가입하면 자동으로 <b>2등급</b>이 되며, 2등급은 일반 게시판 6곳만 이용합니다. <b>1등급</b>으로 올리면 결혼정보 게시판 열람·등록까지 바로 열리고, 2등급으로 되돌리면 다시 막힙니다. 등급 값이 없는 기존 회원은 2등급으로 봅니다.</p>";
     h += '<div class="tscroll"><table class="atbl"><thead><tr><th style="width:92px">신청일</th><th style="width:90px">성명</th>' +
-      "<th>교회·노회 · 직분</th><th style=\"width:120px\">연락처</th><th style=\"width:148px\">개인정보 보관 동의</th><th style=\"width:92px\">상태</th><th style=\"width:160px\">처리</th></tr></thead><tbody>";
-    if (!arr.length) h += '<tr><td colspan="7" class="empty-td">신청한 회원이 없습니다.</td></tr>';
+      "<th>교회·노회 · 직분</th><th style=\"width:120px\">연락처</th><th style=\"width:148px\">개인정보 보관 동의</th><th style=\"width:112px\">등급</th><th style=\"width:92px\">상태</th><th style=\"width:160px\">처리</th></tr></thead><tbody>";
+    if (!arr.length) h += '<tr><td colspan="8" class="empty-td">신청한 회원이 없습니다.</td></tr>';
     arr.forEach(function (m) {
       var cls = m.status === "승인" ? "navy" : m.status === "승인대기" ? "gold" : "gray";
       var isAdm = m.role === "전체 관리자" || m.admin === true;
@@ -195,9 +195,14 @@
         : (m.privacyAgree === true ? U.badge("동의", "navy") + '<br><span class="anote">' + U.esc(String(m.privacyAgreeAt || "").slice(0, 10) || "—") +
             (m.privacyVersion ? " · v" + U.esc(m.privacyVersion) : "") + "</span>"
           : U.badge("미기록", "soft") + '<br><span class="anote">동의 기록 없음</span>');
+      var gradeCell = isAdm ? '<span class="anote">관리자</span>'
+        : '<select class="mini-sel" data-mgrade="' + U.esc(m.id) + '" aria-label="' + U.esc(m.name || m.id) + ' 등급">' +
+          U.GRADES.map(function (g) {
+            return '<option value="' + g + '"' + (U.normGrade(m.grade) === g ? ' selected' : '') + '>' + g + '</option>';
+          }).join("") + '</select>';
       h += "<tr><td>" + U.esc(m.appliedAt || "—") + "</td><td>" + U.esc(m.name) + "</td>" +
         "<td>" + school + "</td>" +
-        "<td>" + U.esc(m.tel || "—") + "</td><td>" + consent + "</td><td>" + U.badge(m.status, cls) + (isAdm ? ' <span class="bdg gold">' + U.esc(m.role || "전체 관리자") + "</span>" : "") + "</td>" +
+        "<td>" + U.esc(m.tel || "—") + "</td><td>" + consent + "</td><td>" + gradeCell + "</td><td>" + U.badge(m.status, cls) + (isAdm ? ' <span class="bdg gold">' + U.esc(m.role || "전체 관리자") + "</span>" : "") + "</td>" +
         '<td><div class="acts">' +
         (isAdm ? '<span class="anote">관리자 계정</span>' :
           ((m.status !== "승인" ? '<button class="mini ok" data-mok="' + m.id + '">승인</button>' : '<button class="mini" data-mhold="' + m.id + '">승인 취소</button>') +
@@ -206,7 +211,7 @@
         "</div></td></tr>";
     });
     h += "</tbody></table></div>";
-    h += '<div class="anote">회원의 교회·연락처는 관리자만 볼 수 있고, 목록은 공개되지 않습니다. 비밀번호는 원문이 아니라 변환값만 저장됩니다. 「개인정보 보관 동의」는 가입 시 동의한 시각과 방침 버전입니다(2026-12-26 이전 가입자는 기록이 없어 ‘미기록’으로 보입니다). ‘전체 관리자’ 계정은 승인 상태로 등록된 관리자 계정이며 승인 취소·반려·삭제할 수 없습니다.</div>';
+    h += '<div class="anote">등급을 바꾸면 바로 저장되어 화면에 반영됩니다(1등급 = 결혼정보 열람·등록까지 · 2등급 = 일반 게시판만). 회원의 교회·연락처는 관리자만 볼 수 있고, 목록은 공개되지 않습니다. 비밀번호는 원문이 아니라 변환값만 저장됩니다. 「개인정보 보관 동의」는 가입 시 동의한 시각과 방침 버전입니다(2026-12-26 이전 가입자는 기록이 없어 ‘미기록’으로 보입니다). ‘전체 관리자’ 계정은 승인 상태로 등록된 관리자 계정이며 승인 취소·반려·삭제할 수 없습니다.</div>';
     h += "</div></div>";
     return h;
   }
@@ -351,6 +356,16 @@
     host.querySelectorAll("[data-st]").forEach(function (s) {
       s.addEventListener("change", function () {
         S.update(state.board, s.getAttribute("data-st"), { status: s.value, approved: s.value !== "반려" }).then(render, function () { alert("바꾸지 못했습니다."); });
+      });
+    });
+    host.querySelectorAll("[data-mgrade]").forEach(function (s) {
+      s.addEventListener("change", function () {
+        var want = s.value, who = s.getAttribute("data-mgrade");
+        s.disabled = true;
+        S.setMemberGrade(who, want).then(render, function () {
+          s.disabled = false;
+          alert("등급을 저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
+        });
       });
     });
     host.querySelectorAll("[data-mok]").forEach(function (b) {
@@ -499,12 +514,12 @@
     ws1["!cols"] = [{ wch: 14 }, { wch: 6 }, { wch: 34 }, { wch: 10 }, { wch: 12 }, { wch: 14 }, { wch: 10 }, { wch: 10 }, { wch: 12 }, { wch: 6 }, { wch: 60 }];
     window.XLSX.utils.book_append_sheet(wb, ws1, "게시글");
 
-    var memRows = [["아이디", "성명", "교회", "노회", "연락처", "상태", "신청일"]];
+    var memRows = [["아이디", "성명", "교회", "노회", "연락처", "등급", "상태", "신청일"]];
     S.members().forEach(function (m) {
-      memRows.push([m.id, m.name || "", m.church || "", m.presby || "", m.tel || "", m.status || "", m.appliedAt || ""]);
+      memRows.push([m.id, m.name || "", m.church || "", m.presby || "", m.tel || "", U.normGrade(m.grade), m.status || "", m.appliedAt || ""]);
     });
     var ws2 = window.XLSX.utils.aoa_to_sheet(memRows);
-    ws2["!cols"] = [{ wch: 14 }, { wch: 12 }, { wch: 26 }, { wch: 14 }, { wch: 16 }, { wch: 10 }, { wch: 12 }];
+    ws2["!cols"] = [{ wch: 14 }, { wch: 12 }, { wch: 26 }, { wch: 14 }, { wch: 16 }, { wch: 10 }, { wch: 10 }, { wch: 12 }];
     window.XLSX.utils.book_append_sheet(wb, ws2, "회원");
 
     var ntRows = [["제목", "내용", "표시 위치", "게시", "등록일"]];
@@ -521,6 +536,10 @@
   /* ── 시작 ───────────────────────────── */
   host.innerHTML = '<div class="abox"><p class="notice-line" style="margin:0;padding:18px"><i class="ii">i</i>관리자 화면을 불러오는 중입니다…</p></div>';
   S.load({ all: true, members: true }).then(function () {
+    if (!S.isAdmin()) { loginBox(); return; }
+    render();
+  }, function () {
+    /* 2026-12-28: 보안 규칙이 비인증 읽기를 거부하므로 로그인 전에는 읽기가 실패합니다 → 로그인 화면으로. */
     if (!S.isAdmin()) { loginBox(); return; }
     render();
   });

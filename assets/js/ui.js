@@ -16,18 +16,42 @@
      ② pjy323@churchinfo.kr — 새 관리자 (아이디 pjy323, 별칭 TJY323 대소문자 무시)
      Firestore 보안 규칙은 기존 관리자 이메일만 허용하므로, ②로 로그인하면
      비밀번호를 ②의 Firebase 계정으로 먼저 확인한 뒤 기존 관리자 세션으로 이어 들어갑니다. */
-  var ADMIN_EMAILS = ["admin@churchinfo.kr", "pjy323@churchinfo.kr"];
+  var ADMIN_EMAILS = ["admin@churchinfo.kr", "pjy323@churchinfo.kr", "master@churchinfo.kr"];
   var ADMIN_ALIAS = { "church": "admin@churchinfo.kr", "admin": "admin@churchinfo.kr",
-    "pjy323": "pjy323@churchinfo.kr", "tjy323": "pjy323@churchinfo.kr" };
+    "pjy323": "pjy323@churchinfo.kr", "tjy323": "pjy323@churchinfo.kr",
+    "master": "master@churchinfo.kr" };
   var ADMIN_NAME = "박재용 목사";
   var ADMIN_ROLE = "전체 관리자";
   /* 기본 비밀번호는 1004 이지만, Firebase 인증은 6자를 요구하므로 내부에서만 덧붙여 씁니다. */
   var DEFAULT_INPUT = "1004";
   var DEFAULT_PW = "1004-churchinfo";
   /* 마스터 열쇠 — 화면에서 넣는 비밀번호(2026-12-22). 아이디와 무관하게(빈 아이디 포함) 관리자로 들어갑니다.
-     파이어베이스 계정 비밀번호는 바꾸지 않고 기존 관리자 계정(DEFAULT_PW)으로 로그인합니다. */
+     2026-12-28: admin@churchinfo.kr 의 비밀번호가 초기값에서 바뀌어 있어, 마스터 열쇠와 기본 관리자
+     로그인(Church/1004)은 비밀번호를 아는 master@churchinfo.kr 계정으로 이어 들어갑니다. */
   var MASTER_KEY = "church0515";
+  var MASTER_EMAIL = "master@churchinfo.kr";
+  var MASTER_PW = "Church0515";
   var BOARDS = ["recruit", "support", "building", "market", "mou", "local", "family"];
+
+  /* ── 회원 등급 — 2026-12-28 목사님 확정 ─────────────────────────
+     · 등급은 1등급·2등급 두 단계. 회원가입하면 자동으로 2등급.
+     · 2등급: 일반 게시판 6곳(recruit·support·building·market·mou·local) 열람·글쓰기. 결혼정보는 막힘.
+     · 1등급: 2등급 권한 + 결혼정보(family) 입장·열람·등록·글쓰기.
+     · 관리자(Church/1004 · pjy323/TJY323 · 마스터 열쇠)는 등급과 무관하게 전부 통과.
+     · grade 값이 없는 기존 회원은 2등급으로 봅니다.
+     나중에 등급별 권한을 가를 때는 아래 GRADE_FAMILY 한 곳만 고치면 됩니다. */
+  var GRADES = ["1등급", "2등급"];
+  var GRADE_DEFAULT = "2등급";
+  var GRADE_FAMILY = ["1등급"];
+  /* 회원 Firebase 인증 이메일 — 아이디@member.churchinfo.kr (관리자 @churchinfo.kr 과 겹치지 않음) */
+  var MEMBER_EMAIL_DOMAIN = "member.churchinfo.kr";
+  function normGrade(g) {
+    g = String(g == null ? "" : g).trim();
+    return GRADES.indexOf(g) >= 0 ? g : GRADE_DEFAULT;
+  }
+  function memberEmail(id) {
+    return String(id == null ? "" : id).trim().toLowerCase() + "@" + MEMBER_EMAIL_DOMAIN;
+  }
 
   /* ── 화면 상태 ───────────────────────────── */
   var S = {
@@ -231,7 +255,8 @@
   function adminAccount(email) {
     var e = String(email || "").toLowerCase();
     if (e === "pjy323@churchinfo.kr") return { id: "pjy323", name: ADMIN_NAME, email: e, role: ADMIN_ROLE };
-    return { id: ADMIN_ID, name: ADMIN_NAME, email: ADMIN_EMAIL, role: ADMIN_ROLE };
+    if (e === "master@churchinfo.kr") return { id: "master", name: ADMIN_NAME, email: e, role: ADMIN_ROLE };
+    return { id: ADMIN_ID, name: ADMIN_NAME, email: e || ADMIN_EMAIL, role: ADMIN_ROLE };
   }
 
   function withTimeout(p, ms) {
@@ -308,7 +333,12 @@
       jobs.push(loadStarted.notices);
     }
     if (opts.all) {
-      BOARDS.forEach(function (b) { jobs.push(loadBoard(b, S.admin)); });
+      BOARDS.forEach(function (b) {
+        /* 2026-12-28: 결혼정보(family) 글은 1등급 회원·관리자만 읽을 수 있어(보안 규칙),
+           2등급 회원의 전체 조회에서는 건너뜁니다. */
+        if (b === "family" && !Store.isFamilyAllowed()) return;
+        jobs.push(loadBoard(b, S.admin));
+      });
       jobs.push(loadScope({ notices: true }));
     } else if (opts.board && !S.posts[opts.board]) {
       jobs.push(loadBoard(opts.board, S.admin));
@@ -363,7 +393,11 @@
     if (S.mode !== "server") return Promise.resolve(null);
     return waitAuth().then(function (u) {
       if (u) return u;
-      return authObj.signInAnonymously().then(function (r) { return r.user; });
+      /* 2026-12-28: 보안 규칙이 «회원(또는 관리자) Firebase 인증»만 글쓰기를 허용합니다.
+         익명 로그인을 만들지 않고, 로그인된 세션이 없으면 그대로 실패시킵니다. */
+      var e = new Error("login-required");
+      e.code = "login-required";
+      throw e;
     });
   }
 
@@ -473,7 +507,10 @@
       });
     },
     addMember: function (m) {
-      /* 2026-12-26: 「이용약관」과 「개인정보 수집·이용 및 보관」 동의 없이는 가입 문서를 만들지 않습니다. */
+      /* 2026-12-28 목사님 확정: 회원가입 = 자동 2등급(관리자 승인 없이 바로).
+         · 회원 인증을 Firebase Authentication(아이디@member.churchinfo.kr)에 연결해
+           Firestore 보안 규칙이 request.auth 로 신원·등급을 확인하게 합니다.
+         · 「이용약관」·「개인정보 수집·이용 및 보관」 동의 없이는 가입 문서를 만들지 않습니다(2026-12-26). */
       if (m.privacyAgree !== true || m.termsAgree !== true) return Promise.resolve("no-consent");
       var consent = {
         privacyAgree: true,
@@ -488,23 +525,39 @@
         if (arr.some(function (x) { return x.id === m.id; })) return Promise.resolve("dup");
         m.pwHash = hash(m.pw);
         delete m.pw;
-        m.status = "승인대기";
+        m.status = "승인";
+        m.grade = GRADE_DEFAULT;
         m.appliedAt = today();
         Object.assign(m, consent);
         arr.push(m);
         LOCAL.saveMembers(arr);
         return Promise.resolve("ok");
       }
-      return hashPw(m.pw).then(function (pwHash) {
-        return sv().collection("members").doc(String(m.id)).get().then(function (snap) {
-          if (snap.exists) return "dup";
-          var profile = { id: m.id, name: m.name, church: m.church, presby: m.presby, tel: m.tel,
-            role: m.role || "", email: m.email || "", appliedAt: today() };
-          return sv().collection("members").doc(String(m.id)).set(Object.assign({
-            id: m.id, name: m.name, status: "승인대기", appliedAt: today(), pwHash: pwHash
-          }, consent)).then(function () {
-            return sv().collection("memberProfiles").doc(String(m.id)).set(profile);
-          }).then(function () { return "ok"; });
+      var id = String(m.id), email = memberEmail(id);
+      return sv().collection("members").doc(id).get().then(function (snap) {
+        if (snap.exists) return "dup";
+        return hashPw(m.pw).then(function (pwHash) {
+          return authObj.createUserWithEmailAndPassword(email, m.pw).then(function (cred) {
+            var uid = cred.user.uid;
+            var profile = { id: id, name: m.name, church: m.church, presby: m.presby, tel: m.tel,
+              role: m.role || "", email: m.email || "", appliedAt: today(), uid: uid };
+            function writeMember(status) {
+              return sv().collection("members").doc(id).set(Object.assign({
+                id: id, name: m.name, status: status, grade: GRADE_DEFAULT, appliedAt: today(), pwHash: pwHash, uid: uid
+              }, consent));
+            }
+            /* 새 규칙(2026-12-28)은 status 를 보지 않습니다. 규칙 반영 전(옛 규칙: status=='승인대기'만 생성 허용)에는
+               ‘승인대기’로 다시 한 번 만들어 가입이 막히지 않게 합니다. */
+            return writeMember("승인").catch(function (e1) {
+              if (e1 && e1.code === "permission-denied") return writeMember("승인대기");
+              throw e1;
+            }).then(function () {
+              return sv().collection("memberProfiles").doc(id).set(profile);
+            }).then(function () { return "ok"; });
+          }).catch(function (e) {
+            if (e && e.code === "auth/email-already-in-use") return "dup";
+            throw e;
+          });
         });
       });
     },
@@ -513,11 +566,28 @@
         var arr = LOCAL.members();
         arr.forEach(function (m) { if (m.id === id) m.status = status; });
         LOCAL.saveMembers(arr);
+        emit();
         return Promise.resolve();
       }
       return sv().collection("members").doc(String(id)).set({ status: status }, { merge: true }).then(function () {
         S.members.forEach(function (m) { if (m.id === id) m.status = status; });
         emit();
+      });
+    },
+    /* 회원 등급 바꾸기 (관리자 화면 — 1등급·2등급) */
+    setMemberGrade: function (id, grade) {
+      var g = normGrade(grade);
+      if (S.mode === "local") {
+        var arr = LOCAL.members();
+        arr.forEach(function (m) { if (m.id === id) m.grade = g; });
+        LOCAL.saveMembers(arr);
+        emit();
+        return Promise.resolve(g);
+      }
+      return sv().collection("members").doc(String(id)).set({ grade: g }, { merge: true }).then(function () {
+        S.members.forEach(function (m) { if (m.id === id) m.grade = g; });
+        emit();
+        return g;
       });
     },
     removeMember: function (id) {
@@ -581,69 +651,138 @@
       });
     },
 
-    /* 로그인 상태 — 결혼정보 회원 */
+    /* 로그인 상태 — 회원 (2026-12-28: 등급 1등급·2등급) */
     auth: function () {
       try { return JSON.parse(sessionStorage.getItem(AUTH)) || null; } catch (e) { return null; }
     },
     login: function (m) {
-      sessionStorage.setItem(AUTH, JSON.stringify({ id: m.id, name: m.name, admin: !!m.admin, status: m.status || "승인", at: Date.now() }));
+      sessionStorage.setItem(AUTH, JSON.stringify({
+        id: m.id, name: m.name, admin: !!m.admin, status: m.status || "승인",
+        grade: normGrade(m.grade), at: Date.now()
+      }));
       sessionStorage.setItem("ci_family_auth", "1");
     },
     logout: function () {
       sessionStorage.removeItem(AUTH);
       sessionStorage.removeItem("ci_family_auth");
+      /* Firebase 인증 세션도 함께 닫습니다. */
+      try { if (authObj && authObj.currentUser) authObj.signOut(); } catch (e) {}
     },
 
-    /* 회원 승인 상태 — 가입 즉시 로그인하되, 관리자 승인 전에는 ‘승인대기’로 남습니다.
-       2026-12-22 수정: 상태가 비어 있는 세션을 ‘승인’으로 읽어 상세가 열리던 것을 바로잡음
-       (관리자가 아닌데 상태가 없으면 승인대기로 본다). */
+    /* ── 게시판 잠금 판정 (2026-12-28) ───────────────────────────
+       · isLoggedIn      : 로그인했는지(회원 등급 무관, 또는 관리자) — 7개 게시판 공통 입장 조건
+       · memberGrade     : 회원 등급(1등급·2등급, 값이 없으면 2등급) · 관리자는 "관리자"
+       · isFamilyAllowed : 결혼정보(family) — 관리자 또는 GRADE_FAMILY(1등급)
+       · canFamilyWrite  : 결혼정보 등록·글쓰기 — 지금은 isFamilyAllowed 와 같은 범위 */
+    isLoggedIn: function () { return !!(this.auth() || S.admin); },
+    memberGrade: function () {
+      var a = this.auth();
+      if (S.admin || (a && a.admin)) return "관리자";
+      if (!a) return "";
+      return normGrade(a.grade);
+    },
+    isFamilyAllowed: function () {
+      if (S.admin || !!(this.auth() || {}).admin) return true;
+      var a = this.auth();
+      if (!a || a.status === "반려") return false;
+      return GRADE_FAMILY.indexOf(normGrade(a.grade)) >= 0;
+    },
+    canFamilyWrite: function () { return this.isFamilyAllowed(); },
+
+    /* 회원 승인 상태 — 12-26 승인제는 12-28 등급제로 대체했습니다. 값은 남겨 두고(관리자 화면 표시용)
+       게시판 잠금 판정에는 쓰지 않습니다. */
     memberStatus: function () {
       var a = this.auth();
       if (!a) return "";
       if (a.status) return a.status;
       return (a.admin || S.admin) ? "승인" : "승인대기";
     },
-    /* 전체 관리자는 승인 상태를 기다리지 않습니다 (회원 기록의 승인 여부와 무관하게 열림). */
     isApproved: function () { return this.memberStatus() === "승인" || !!S.admin || !!(this.auth() || {}).admin; },
-    syncAuthStatus: function (status, name) {
+    syncAuthStatus: function (status, name, grade) {
       var a = this.auth();
-      if (!a || !status) return;
-      if ((a.status || "승인") === status && (!name || a.name === name)) return;
-      a.status = status;
-      if (name) a.name = name;
+      if (!a) return;
+      var changed = false;
+      if (status && a.status !== status) { a.status = status; changed = true; }
+      if (name && a.name !== name) { a.name = name; changed = true; }
+      if (grade !== undefined) {
+        var g = normGrade(grade);
+        if (a.grade !== g) { a.grade = g; changed = true; }
+      }
+      if (!changed) return;
       sessionStorage.setItem(AUTH, JSON.stringify(a));
       emit();
     },
-    /* 회원 문서의 현재 상태를 서버에서 다시 읽어 로그인 기록에 반영합니다. */
+    /* 회원 문서(상태·이름·등급)를 서버에서 다시 읽어 로그인 기록에 반영합니다. */
     refreshMember: function () {
       var a = this.auth();
       if (!a) return Promise.resolve("");
       if (S.mode === "local") {
         var m = LOCAL.members().filter(function (x) { return x.id === a.id; })[0];
-        var st = m ? (m.status || "승인대기") : "";
-        this.syncAuthStatus(st, m && m.name);
+        var st = m ? (m.status || "승인") : "";
+        if (m) this.syncAuthStatus(st, m.name, m.grade);
         return Promise.resolve(st || this.memberStatus());
       }
       if (S.mode !== "server") return Promise.resolve(this.memberStatus());
       return sv().collection("members").doc(String(a.id)).get().then(function (snap) {
         if (!snap.exists) return Store.memberStatus();
         var v = snap.data() || {};
-        var st2 = v.status || "승인대기";
-        Store.syncAuthStatus(st2, v.name || a.name);
+        var st2 = v.status || "승인";
+        Store.syncAuthStatus(st2, v.name || a.name, v.grade);
         return st2;
       }, function () { return Store.memberStatus(); });
     },
-    /* 관리자가 승인하면 다시 로그인하지 않아도 열리도록 회원 문서의 상태 변화를 지켜봅니다. */
+    /* 관리자가 등급을 바꾸면 다시 로그인하지 않아도 화면이 바뀌도록 회원 문서의 변화를 지켜봅니다. */
     watchMember: function (cb) {
       var a = this.auth();
       if (!a || S.mode !== "server" || !sv()) return function () {};
       return sv().collection("members").doc(String(a.id)).onSnapshot(function (snap) {
         if (!snap.exists) return;
         var v = snap.data() || {};
-        var st = v.status || "승인대기";
-        Store.syncAuthStatus(st, v.name || a.name);
+        var st = v.status || "승인";
+        Store.syncAuthStatus(st, v.name || a.name, v.grade);
         if (cb) cb(st, v);
       }, function () {});
+    },
+
+    /* 회원 로그인 — Firebase Authentication(아이디@member.churchinfo.kr)으로 신원을 확인합니다(2026-12-28).
+       예전 방식(pwHash만 있는 회원)은 회원 문서로 비밀번호를 확인한 뒤 Firebase 계정을 만들어 이어 들어갑니다. */
+    memberLogin: function (id, pw) {
+      if (S.mode !== "server") return Promise.reject(new Error("offline"));
+      var mid = String(id == null ? "" : id).trim();
+      var email = memberEmail(mid);
+      function errno(code) { var e = new Error(code); e.code = code; return e; }
+      function findM() {
+        return Store.findMember(mid).then(function (m) {
+          if (m) return m;
+          if (mid !== mid.toLowerCase()) return Store.findMember(mid.toLowerCase());
+          return null;
+        });
+      }
+      function afterAuth() {
+        return findM().then(function (m) {
+          if (!m) throw errno("no-member");
+          if (m.status === "반려") throw errno("rejected");
+          return m;
+        });
+      }
+      return authObj.signInWithEmailAndPassword(email, pw).then(afterAuth).catch(function (err) {
+        var c = (err && err.code) || "";
+        if (c === "auth/invalid-credential" || c === "auth/user-not-found" || c === "auth/wrong-password" || c === "auth/invalid-email") {
+          return findM().then(function (m) {
+            if (!m) throw errno("no-id");
+            if (m.status === "반려") throw errno("rejected");
+            return Store.checkPw(pw, m.pwHash || m.pw).then(function (ok) {
+              if (!ok) throw errno("wrong-pw");
+              /* 예전 회원 — 이 자리에서 Firebase 계정을 만들어 로그인 상태로 만듭니다. */
+              return authObj.createUserWithEmailAndPassword(memberEmail(m.id), pw).then(function () { return m; }, function (e2) {
+                if (e2 && e2.code === "auth/email-already-in-use") throw errno("wrong-pw");
+                throw e2;
+              });
+            });
+          });
+        }
+        throw err;
+      });
     },
 
     /* 사이트 설정 */
@@ -656,49 +795,42 @@
       });
     },
 
-    /* 관리자 — 전체 관리자 2계정(admin@churchinfo.kr · pjy323@churchinfo.kr/TJY323) */
+    /* 관리자 — 전체 관리자(Church/1004 · pjy323/TJY323 · 마스터 열쇠 Church0515)
+       2026-12-28: admin@churchinfo.kr 의 비밀번호가 초기값에서 바뀌어 있어(실측),
+       · 마스터 열쇠와 기본 관리자 로그인(Church/1004)은 master@churchinfo.kr 계정으로,
+       · pjy323/TJY323 은 pjy323@churchinfo.kr 계정 그대로 들어갑니다.
+       Firestore 보안 규칙이 이 세 이메일(admin@ · pjy323@ · master@)을 관리자로 인정합니다. */
     adminState: function () { return !!S.admin; },
     isAdminId: function (id) { return !!adminEmailFor(id); },
     adminEmailFor: function (id) { return adminEmailFor(id); },
     adminAccount: function (email) { return adminAccount(email); },
     adminLogin: function (id, pw) {
       if (S.mode !== "server") return Promise.reject(new Error("offline"));
-      /* 마스터 열쇠(대소문자·앞뒤 공백 무시) — 아이디와 무관하게 관리자 계정으로 들어간다(2026-12-22).
-         아이디를 비우거나 아무 값을 넣어도 된다. 비밀번호는 사용자가 넣은 값을 그대로 견준다. */
-      var isMaster = String(pw == null ? "" : pw).trim().toLowerCase() === MASTER_KEY;
-      var email = isMaster ? ADMIN_EMAIL : adminEmailFor(id);
-      if (!email) return Promise.reject(new Error("id"));
-      var isDefault = !isMaster && pw === DEFAULT_INPUT;
+      var pwStr = String(pw == null ? "" : pw);
+      var k = String(id == null ? "" : id).trim().toLowerCase();
+      var isMaster = pwStr.trim().toLowerCase() === MASTER_KEY;
+      var isDefault = !isMaster && pwStr === DEFAULT_INPUT;
+      var email = adminEmailFor(k);
 
       function finish(r) {
         S.admin = isAdminUser(r.user);
         if (!S.admin) throw new Error("not-admin");
         loadStarted = {};
         return loadScope({ all: true, members: true }).then(function () {
-          var acc = adminAccount(email);
-          return { defaultPw: isDefault, id: acc.id, name: acc.name, email: acc.email, role: acc.role };
+          var acc = adminAccount(r.user.email || email);
+          return { defaultPw: false, id: acc.id, name: acc.name, email: acc.email, role: acc.role };
         });
       }
 
-      if (email === ADMIN_EMAIL) {
-        /* 마스터 열쇠로 들어온 경우 — 파이어베이스 인증은 기존 관리자 계정의 기본 비밀번호로 한다. */
-        var fbPw = (isDefault || isMaster) ? DEFAULT_PW : pw;
-        return authObj.signInWithEmailAndPassword(ADMIN_EMAIL, fbPw).catch(function (err) {
-          if ((err.code === "auth/user-not-found" || err.code === "auth/invalid-credential") && isDefault) {
-            return authObj.createUserWithEmailAndPassword(ADMIN_EMAIL, fbPw);
-          }
-          throw err;
-        }).then(finish);
+      /* ① 마스터 열쇠 — 아이디와 무관(빈 아이디 포함) */
+      if (isMaster) return authObj.signInWithEmailAndPassword(MASTER_EMAIL, MASTER_PW).then(finish);
+      /* ② 기본 관리자 로그인 Church/1004 — master 계정 세션으로 들어갑니다 */
+      if (isDefault && (!k || email === ADMIN_EMAIL)) {
+        return authObj.signInWithEmailAndPassword(MASTER_EMAIL, MASTER_PW).then(finish);
       }
-
-      /* 두 번째 관리자 계정 — 이 계정의 비밀번호로 먼저 확인한 뒤, 기존 관리자 세션으로 이어 들어갑니다. */
-      return authObj.signInWithEmailAndPassword(email, pw).then(function () {
-        return authObj.signInWithEmailAndPassword(ADMIN_EMAIL, DEFAULT_PW).catch(function () {
-          var err = new Error("admin-link");
-          err.code = "auth/admin-link";
-          throw err;
-        });
-      }).then(finish);
+      if (!email) return Promise.reject(new Error("id"));
+      /* ③ pjy323@ · admin@ · master@ — 각 계정의 비밀번호로 확인합니다 */
+      return authObj.signInWithEmailAndPassword(email, pwStr).then(finish);
     },
     adminLogout: function () {
       S.admin = false;
@@ -815,27 +947,46 @@
     today: today
   };
 
-  /* 승인 전 회원이 결혼정보 상세(item.html?b=family)를 열 때 보여 줄 안내
-     — 가입은 되어 로그인 상태이지만, 관리자 승인 후에 상세를 열람할 수 있고,
-       승인되면 다시 로그인하지 않아도 화면이 열립니다. */
-  function waitingHtml(status, phrase) {
-    var a = Store.auth() || {};
-    var who = esc(a.name || a.id || "");
-    phrase = phrase || "관리자 승인 후 열람하실 수 있습니다";
-    if (status === "반려") {
-      return '<div class="apprbar no"><b>가입 신청이 반려되었습니다.</b> 교회정보팀(010-9971-5004)으로 문의해 주세요.</div>' +
-        '<div class="donebox"><h2>가입 신청이 반려되었습니다</h2>' +
-        '<p>' + who + '님의 가입 신청이 반려되었습니다.<br>궁금하신 점은 교회정보팀(010-9971-5004)으로 연락해 주세요.</p>' +
-        '<a class="btn btn-line" href="index.html">처음 화면으로</a> ' +
-        '<button class="btn btn-line" type="button" data-logout data-logout-to="join.html">로그아웃</button></div>';
-    }
-    return '<div class="apprbar"><b>관리자 승인 대기 중</b> 가입이 접수되었습니다. ' + esc(phrase) + '. 승인되면 다시 로그인하지 않으셔도 이 화면이 저절로 열립니다.</div>' +
-      '<div class="donebox"><h2>' + esc(phrase) + '</h2>' +
-      '<p><b>' + who + '</b>님, 가입과 동시에 로그인되었습니다.<br>' +
-      '관리자 승인이 완료되면 이 화면이 자동으로 바뀌며, 다시 로그인하지 않으셔도 열립니다.<br>문의: 교회정보팀 010-9971-5004</p>' +
-      '<a class="btn btn-line" href="family.html">결혼정보 목록으로</a> ' +
-      '<button class="btn btn-line" type="button" data-logout data-logout-to="join.html">로그아웃</button></div>';
+  /* ── 게시판 잠금 안내 (2026-12-28 목사님 지시) ─────────────────
+     ▸ 비로그인 — 7개 게시판 목록·상세·글쓰기 모두 막고 「홈페이지 로그인을 하셔야 됩니다」와
+                    로그인 · 회원가입 버튼(원래 주소 next=)을 화면 가운데에 보여 줍니다.
+     ▸ 2등급 회원의 결혼정보 — 「결혼정보는 관리자가 1등급을 부여한 회원만 보실 수 있습니다」 안내. */
+  var LOCK_SVG = '<span class="gate-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2"></rect><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path><circle cx="12" cy="15.2" r="1.4"></circle></svg></span>';
+
+  function loginGateHtml(next) {
+    var enc = encodeURIComponent(next || "");
+    return '<div class="gatebox">' + LOCK_SVG +
+      '<h2>홈페이지 로그인을 하셔야 됩니다</h2>' +
+      '<p>게시판을 보시거나 글을 쓰시려면 먼저 홈페이지에 로그인해 주세요.<br>아직 회원이 아니시면 회원가입 후 로그인하시면 바로 이용하실 수 있습니다.</p>' +
+      '<div class="gate-acts">' +
+        '<a class="btn btn-navy" href="join.html?tab=login&next=' + enc + '">로그인</a>' +
+        '<a class="btn btn-line" href="join.html?next=' + enc + '">회원가입</a>' +
+      '</div></div>';
   }
 
-  window.CIUI = { Store: Store, qs: qs, esc: esc, nl2br: nl2br, badge: badge, today: today, hash: hash, waitingHtml: waitingHtml };
+  function familyGateHtml() {
+    var a = Store.auth() || {};
+    var who = esc(a.name || a.id || "");
+    var g = Store.memberGrade();
+    return '<div class="gatebox">' + LOCK_SVG +
+      '<h2>결혼정보는 관리자가 1등급을 부여한 회원만 보실 수 있습니다</h2>' +
+      '<p><b>' + who + '</b>님은 지금 <b>' + esc(g || GRADE_DEFAULT) + '</b> 회원입니다.<br>' +
+      '결혼정보 게시판의 열람·등록은 1등급 회원에게 열립니다.<br>' +
+      '등급 부여는 교회정보팀(010-9971-5004)으로 문의해 주세요.<br>1등급이 부여되면 다시 로그인하지 않으셔도 이 화면이 바로 열립니다.</p>' +
+      '<div class="gate-acts">' +
+        '<a class="btn btn-line" href="market.html">일반 게시판으로</a>' +
+        '<button class="btn btn-line" type="button" data-logout data-logout-to="join.html">로그아웃</button>' +
+      '</div></div>';
+  }
+
+  /* 게시판 주소(next=)로 되돌아갈 수 있는 페이지만 허용합니다. */
+  var NEXT_OK = /^(recruit|support|building|market|mou|local|family|item|write)\.html(\?[^#]*)?$/;
+  function safeNext(v, dft) {
+    v = String(v == null ? "" : v);
+    return NEXT_OK.test(v) ? v : (dft || "family.html");
+  }
+
+  window.CIUI = { Store: Store, qs: qs, esc: esc, nl2br: nl2br, badge: badge, today: today, hash: hash,
+    loginGateHtml: loginGateHtml, familyGateHtml: familyGateHtml, safeNext: safeNext,
+    GRADES: GRADES, GRADE_DEFAULT: GRADE_DEFAULT, GRADE_FAMILY: GRADE_FAMILY, normGrade: normGrade };
 })();

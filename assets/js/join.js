@@ -1,4 +1,5 @@
-/* 회원가입 신청 — 가입이 끝나면 바로 로그인 상태가 되고, 관리자 승인을 기다립니다.
+/* 회원가입 신청 — 2026-12-28 목사님 확정: 가입하면 바로 로그인되며 자동으로 2등급입니다.
+   2등급은 일반 게시판 6곳을 이용하고, 결혼정보 게시판은 관리자가 1등급을 부여하면 열립니다.
    2026-12-26 목사님 지시: 「이용약관」과 「개인정보 수집·이용 및 보관」에 동의하지 않으면
    가입 버튼이 잠기고 제출도 막습니다. 동의한 시각·약관 버전을 회원 문서에 함께 저장합니다. */
 (function () {
@@ -39,9 +40,7 @@
   syncConsent();
 
   function nextUrl() {
-    var next = U.qs("next") || "family.html";
-    if (next.indexOf("family.html") < 0 && next.indexOf("item.html") < 0 && next.indexOf("write.html") < 0) next = "family.html";
-    return next;
+    return U.safeNext(U.qs("next"), "market.html");
   }
 
   function busy(on) {
@@ -77,9 +76,9 @@
       var el = document.getElementById(need[i][0]);
       if (!el.value.trim()) { alert(need[i][1] + "을(를) 입력해 주세요."); el.focus(); return; }
     }
-    var id = document.getElementById("j_id").value.trim();
+    var id = document.getElementById("j_id").value.trim().toLowerCase();
     var pw = document.getElementById("j_pw").value.trim();
-    if (!/^[A-Za-z0-9_]{4,}$/.test(id)) { alert("아이디는 영문·숫자 4자 이상으로 정해 주세요."); document.getElementById("j_id").focus(); return; }
+    if (!/^[a-z0-9_]{4,}$/.test(id)) { alert("아이디는 영문 소문자·숫자 4자 이상으로 정해 주세요."); document.getElementById("j_id").focus(); return; }
     if (pw.length < 6) { alert("비밀번호는 6자 이상으로 정해 주세요."); document.getElementById("j_pw").focus(); return; }
     if (pw !== document.getElementById("j_pw2").value.trim()) { alert("비밀번호가 서로 다릅니다."); document.getElementById("j_pw2").focus(); return; }
     var emailEl = document.getElementById("j_email");
@@ -122,8 +121,8 @@
         return;
       }
       var name = document.getElementById("j_name").value.trim();
-      /* 가입 성공 즉시 로그인 — 승인 전에는 ‘승인대기’ 상태로 남습니다. */
-      S.login({ id: id, name: name, status: "승인대기" });
+      /* 가입 성공 즉시 로그인 — 자동으로 2등급(관리자 승인 없이 바로)입니다. */
+      S.login({ id: id, name: name, status: "승인", grade: U.GRADE_DEFAULT });
       form.hidden = true;
       if (done) {
         done.hidden = false;
@@ -132,15 +131,16 @@
         var nl = done.querySelector("[data-next-link]");
         if (nl) nl.setAttribute("href", nextUrl());
         done.scrollIntoView({ block: "center", behavior: "smooth" });
-        /* 관리자가 승인하면 다시 로그인하지 않아도 이 화면이 바뀝니다. */
-        S.watchMember(function (st) {
-          if (st !== "승인") return;
+        /* 관리자가 1등급을 부여하면 다시 로그인하지 않아도 이 화면이 바뀝니다. */
+        S.watchMember(function (st, v) {
+          var grade = U.normGrade(v && v.grade);
+          if (U.GRADE_FAMILY.indexOf(grade) < 0) return;
           var badge = done.querySelector("[data-status-badge]");
           var title = done.querySelector("[data-done-title]");
           var msg = done.querySelector("[data-done-msg]");
-          if (badge) { badge.className = "bdg navy"; badge.textContent = "승인 완료"; }
-          if (title) title.textContent = "승인이 완료되었습니다";
-          if (msg) msg.innerHTML = "<b>" + U.esc(name) + "</b>님, 관리자 승인이 완료되었습니다.<br>이제 결혼정보 상세를 보실 수 있습니다.";
+          if (badge) { badge.className = "bdg navy"; badge.textContent = "1등급 부여"; }
+          if (title) title.textContent = "1등급이 부여되었습니다";
+          if (msg) msg.innerHTML = "<b>" + U.esc(name) + "</b>님, 관리자가 1등급을 부여했습니다.<br>이제 결혼정보 게시판을 보시고 글을 등록하실 수 있습니다.";
         });
       }
     }).catch(function () {
